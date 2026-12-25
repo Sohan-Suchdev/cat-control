@@ -18,8 +18,17 @@ web page, and during a focus session she takes your blocked sites personally.
   new every time, with one hint.
 - **Has a room in your new tab.** She naps, washes and strolls about under a clock, with a search
   box that uses your browser's own search engine, and a button to start a session.
-- **Comes in seven coats.** Tortoiseshell, ginger, grey, black, tuxedo, calico or siamese. She is
-  Rory in all of them.
+- **Comes in seven coats.** Tortoiseshell, ginger, grey, black, tuxedo, calico or siamese.
+- **Answers to your name for her.** She is Rory until you type something else beside the coats.
+- **Keeps a notebook.** Streaks, the last seven days, the sites that tempted you most and totals,
+  on a page you open from the popup or the finish screen. A streak is days in a row with at least
+  one finished session.
+- **Remembers.** Now and then she mentions how often you have tried a site today, or how your
+  streak is going. Only true things, and not every time.
+- **Hides the distracting parts.** For sites you do not block outright: YouTube Shorts, home
+  recommendations, up next and comments, Instagram Reels and Explore, the For you and trending
+  parts of X, and the Reddit home and popular feeds. Each has its own switch, all off to begin
+  with, applied during sessions or always.
 - **Keeps the lights how you like.** Auto, Light or Dark; in the dark her room turns to evening.
 
 ## Build and load
@@ -39,7 +48,7 @@ and pick `dist/`. Reload any tabs that were already open.
 
 | Permission             | Why                                                                 |
 | ---------------------- | ------------------------------------------------------------------- |
-| `storage`              | Her position and coat, the theme, the site list and the session     |
+| `storage`              | Her position, coat and name, settings, the session and the history  |
 | `scripting`            | Adding her to open tabs, and reading where a blocked page's text is |
 | `alarms`               | Ending a session on time                                            |
 | `search`               | Handing the new tab search to your default search engine            |
@@ -64,8 +73,16 @@ src/popup/       dial and block list
 src/block/       her room, the four moves, the puzzle boards and the finish screen
 src/newtab/      the new tab page
 src/puzzles/     the two puzzle generators
-src/shared/      state, blocklist, everything she says, position and storage
+src/hide/        what to hide on YouTube, Instagram, X and Reddit, one data file per site
+src/stats/       the notebook page
+src/shared/      state, blocklist, history, everything she says, position and storage
 ```
+
+## History
+
+Kept in the browser on your own computer for about a year and never sent anywhere. It holds counts
+for each day: minutes focused, sessions finished or ended early, cursors caught, and blocked visits
+for each site. **Clear history** on the notebook page removes it.
 
 ## Limits
 
@@ -76,6 +93,14 @@ src/shared/      state, blocklist, everything she says, position and storage
 - With reduced motion switched on there is no show, only her room.
 - Embedded players on other sites are not blocked, only visits to the site itself.
 - Private windows need "Allow in Incognito" switched on for the extension.
+- Hiding parts of a site depends on how that site builds its pages. When a site changes, a switch
+  can stop working until its file in `src/hide/` is updated; the page itself is left alone. The
+  YouTube rules have been tried on the real site signed out. The Instagram, X and Reddit rules have
+  not been tried on the real sites.
+
+Hiding feeds is a well-trodden idea, with [Unhook](https://unhook.app/) for YouTube and News Feed
+Eradicator among the known extensions; streaks are familiar from focus apps such as Forest. The
+rules and code here are written for this extension.
 
 The pixel font is [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) (SIL Open Font
 License), bundled with the extension.
