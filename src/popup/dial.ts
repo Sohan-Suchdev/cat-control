@@ -6,8 +6,11 @@ const STEP = 5;
 
 const within = (minutes: number) => Math.max(MIN_MINUTES, Math.min(MAX_MINUTES, minutes));
 
-export const stepMinutes = (minutes: number, steps: number) =>
-  minutes > MAX_MINUTES && steps > 0 ? minutes : within(minutes + steps * STEP);
+export function stepMinutes(minutes: number, steps: number) {
+  // A typed length past either end stays put when stepped further out.
+  const outward = steps > 0 ? minutes > MAX_MINUTES : minutes < MIN_MINUTES;
+  return outward ? minutes : within(minutes + steps * STEP);
+}
 
 /** Minutes for a pointer at (x, y) from the dial's centre, given where the handle was. */
 export function minutesAt(x: number, y: number, previous: number): number {

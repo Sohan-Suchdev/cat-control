@@ -23,5 +23,7 @@ describe("dial", () => {
     expect(minutesAt(1, 0, 600)).toBe(30);
     expect(stepMinutes(600, 1)).toBe(600);
     expect(stepMinutes(600, -1)).toBe(MAX_MINUTES);
+    // A typed minute or two is not raised by stepping down.
+    expect(stepMinutes(2, -1)).toBe(2);
   });
 });

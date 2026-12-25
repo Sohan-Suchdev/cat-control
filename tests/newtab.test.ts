@@ -11,6 +11,8 @@ describe("the new tab box", () => {
     ["https://example.com", "https://example.com/"],
     ["localhost:3000", "http://localhost:3000/"],
     ["192.168.0.1", "http://192.168.0.1/"],
+    ["9gag.com", "https://9gag.com/"],
+    ["localhost.example.com", "https://localhost.example.com/"],
   ])("opens %s", (text, url) => {
     expect(asAddress(text)).toBe(url);
   });

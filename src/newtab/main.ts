@@ -53,6 +53,12 @@ async function room() {
   live();
 
   let leaping = false;
+  // Where she was walking to has moved, so she starts again from the pillow.
+  addEventListener("resize", () => {
+    if (leaping) return;
+    stage.home();
+    live();
+  });
   watchSearches((field, site, slap) => {
     if (leaping) return;
     const box = field.getBoundingClientRect();
@@ -113,6 +119,7 @@ async function main() {
   showSession();
   watch("state", (value) => {
     state = parseState(value);
+    $("note").textContent = "";
     showSession();
   });
   watch("minutes", (value) => {
