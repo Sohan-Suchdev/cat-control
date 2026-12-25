@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <title>cat-control</title>
+    <link rel="stylesheet" href="fonts.css" />
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
@@ -20,17 +21,33 @@
         <text id="time" x="85" y="88"></text>
         <text id="unit" x="85" y="110"></text>
       </svg>
-      <button id="start" class="primary">Start</button>
-      <button id="stop" hidden>End session early</button>
+      <button id="start" class="go wide">Start</button>
+      <button id="stop" class="wide" hidden>End session early</button>
       <p id="result" hidden></p>
 
-      <h2>Blocked sites</h2>
-      <form id="add">
-        <input id="site" placeholder="youtube.com" aria-label="Site to block" autocomplete="off" />
-        <button>Add</button>
-      </form>
+      <h2>Quick block</h2>
       <p id="hint"></p>
-      <ul id="sites"></ul>
+      <button id="here" class="go wide" hidden></button>
+
+      <form id="add">
+        <label for="site">Add your own</label>
+        <div>
+          <input
+            id="site"
+            type="text"
+            inputmode="url"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="example.com"
+          />
+          <button>Add</button>
+        </div>
+        <p id="oops" role="status"></p>
+        <div id="mine" class="chips"></div>
+      </form>
+
+      <div id="packs"></div>
+      <p id="count"></p>
     </main>
     <script src="popup.js"></script>
   </body>

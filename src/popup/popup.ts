@@ -1,17 +1,17 @@
-import { normaliseSite } from "../shared/blocklist";
 import { send } from "../shared/messages";
 import { parseState, type State } from "../shared/state";
 import { loadState, watch } from "../shared/storage";
 import { countdown, describeResult } from "../shared/text";
+import { currentSite, onAdd, renderList } from "./list";
 import { MAX_MINUTES, MIN_MINUTES, minutesAt, stepMinutes } from "./dial";
 
 const $ = <T extends Element = HTMLElement>(id: string) =>
   document.getElementById(id) as unknown as T;
 const dial = $<SVGSVGElement>("dial");
-const input = $<HTMLInputElement>("site");
 
 let state: State;
 let minutes = 25;
+let here: string | undefined;
 
 /** The dial sets the length before a session and counts down during one. */
 function drawDial() {
@@ -32,30 +32,12 @@ function drawDial() {
 }
 
 function render() {
-  const { session, sites, result } = state;
+  const { session, result } = state;
   $("start").hidden = Boolean(session);
   $("stop").hidden = !session;
   $("result").hidden = Boolean(session) || !result;
   if (result) $("result").textContent = `Last session. ${describeResult(result)}`;
-  $("hint").textContent = session
-    ? "You can add sites, but not remove them."
-    : sites.length
-      ? ""
-      : "Add a site to give her something to guard.";
-  $("sites").replaceChildren(
-    ...sites.map((site) => {
-      const item = document.createElement("li");
-      item.append(site);
-      if (!session) {
-        const remove = document.createElement("button");
-        remove.textContent = "×";
-        remove.setAttribute("aria-label", `Remove ${site}`);
-        remove.onclick = () => void send({ type: "removeSites", sites: [site] });
-        item.append(remove);
-      }
-      return item;
-    }),
-  );
+  renderList(state, here);
   drawDial();
 }
 
@@ -90,20 +72,13 @@ $("stop").onclick = () => {
   void chrome.tabs.create({ url: chrome.runtime.getURL("block.html?quit") });
   window.close();
 };
-$<HTMLFormElement>("add").onsubmit = (event) => {
-  event.preventDefault();
-  if (!normaliseSite(input.value)) {
-    $("hint").textContent = "That does not look like a site.";
-    return;
-  }
-  void send({ type: "addSites", sites: [input.value] });
-  input.value = "";
-};
+onAdd(() => state.sites);
 
 async function main() {
   const stored = await chrome.storage.local.get("minutes");
   if (typeof stored.minutes === "number") minutes = stepMinutes(stored.minutes, 0);
   state = await loadState();
+  here = await currentSite();
   watch("state", (value) => {
     state = parseState(value);
     render();

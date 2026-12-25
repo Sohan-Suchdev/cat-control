@@ -47,6 +47,10 @@ export function ownSites(sites: string[]) {
   return sites.filter((site) => !covered.has(site));
 }
 
+/** How many sites are on the list as a person would count them: X is one, not two domains. */
+export const countSites = (sites: string[]) =>
+  CHIPS.filter((c) => isOn(c, sites)).length + ownSites(sites).length;
+
 /** What to call a site on the sign: "YouTube" rather than "youtube". */
 export function displayName(site: string, fallback: string) {
   const known = CHIPS.find((c) => c.domains.includes(site));

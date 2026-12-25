@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GIVE_UP_MS, judge, LOOK_MS, worthSnapshot } from "../src/background/judge";
 import { arrival, ARRIVE, ARRIVE_AGAIN } from "../src/shared/dialogue";
-import { displayName, isOn, ownSites, PACKS } from "../src/shared/packs";
+import { countSites, displayName, isOn, ownSites, PACKS } from "../src/shared/packs";
 
 const look = { elapsed: LOOK_MS, complete: true, active: true, blocked: true, inSession: true };
 
@@ -52,6 +52,10 @@ describe("quick block packs", () => {
   it("lists what was typed in by hand separately", () => {
     expect(ownSites(["x.com", "twitter.com", "news.test"])).toEqual(["news.test"]);
     expect(ownSites(["twitter.com"])).toEqual(["twitter.com"]);
+  });
+
+  it("counts a site once however many domains it has", () => {
+    expect(countSites(["x.com", "twitter.com", "news.test"])).toBe(2);
   });
 
   it("names known sites properly", () => {
