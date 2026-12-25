@@ -22,6 +22,8 @@ export interface World {
   /** How dark the room is, 0 to 1. */
   dark: number;
   visits: number;
+  /** Something she remembers about this visit, in place of her usual line. */
+  remark?: string;
   /** Shows the hanging sign. */
   sign(): void;
 }

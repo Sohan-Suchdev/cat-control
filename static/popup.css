@@ -219,6 +219,11 @@ input {
   gap: 8px;
   margin-top: 10px;
 }
+#streak {
+  flex: 1;
+  text-align: left;
+  font-weight: 600;
+}
 #themes {
   display: flex;
   margin-top: 8px;

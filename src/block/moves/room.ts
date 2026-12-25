@@ -34,7 +34,7 @@ export function* intoRoom(world: World): Script {
   yield* wait(0.07);
   world.dark = 0;
   world.sign();
-  cat.say(choose(LIGHTS_ON), 2.4);
+  cat.say(world.remark ?? choose(LIGHTS_ON), world.remark ? 3.4 : 2.4);
 }
 
 export function* lounge(world: World): Script {

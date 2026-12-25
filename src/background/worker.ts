@@ -1,7 +1,8 @@
 /* The one place the state is changed. It may be shut down at any time, so nothing lives in memory. */
+import { parseHistory, record } from "../shared/history";
 import type { Request } from "../shared/messages";
 import { type Action, apply, type State, type Visit } from "../shared/state";
-import { loadState, saveState } from "../shared/storage";
+import { loadState } from "../shared/storage";
 import { collect, forget, intercept } from "./visit";
 
 const ALARM = "session-end";
@@ -33,13 +34,16 @@ async function sweep() {
 
 async function dispatch(action: Action): Promise<Visit | undefined> {
   const before = await loadState();
-  const { state, visit } = apply(before, action, Date.now());
+  const now = Date.now();
+  const { state, visit } = apply(before, action, now);
   if (state === before) return visit;
 
   // Visits, catches and hints change the score, never what is blocked.
   const rulesChange = !["visit", "caught", "hint"].includes(action.type);
   if (rulesChange) await sync(state);
-  await saveState(state);
+  // Written together, so whoever sees the state change finds the history already there.
+  const stored = parseHistory((await chrome.storage.local.get("history")).history);
+  await chrome.storage.local.set({ state, history: record(stored, action, before, visit, now) });
   if (rulesChange && state.session) void sweep();
   // Time ran out, whoever noticed it first: show the finish screen.
   if (action.type === "finish" && !action.early)

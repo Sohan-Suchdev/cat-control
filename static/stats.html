@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stats</title>
+    <link rel="icon" href="icons/32.png" />
+    <link rel="stylesheet" href="fonts.css" />
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="stats.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div id="sitter" aria-hidden="true"></div>
+        <h1 id="title">Stats</h1>
+      </header>
+      <p id="empty" hidden>
+        Nothing written down yet. Start a session from the toolbar and it will appear here.
+      </p>
+      <div id="stats" hidden>
+        <dl class="streaks">
+          <div>
+            <dt>Current streak</dt>
+            <dd id="current"></dd>
+          </div>
+          <div>
+            <dt>Best streak</dt>
+            <dd id="best"></dd>
+          </div>
+        </dl>
+        <h2>Minutes focused, last 7 days</h2>
+        <ol id="week"></ol>
+        <h2>What tempted you most</h2>
+        <ol id="sites"></ol>
+        <p id="clean">No blocked visits yet.</p>
+        <h2>Altogether</h2>
+        <dl id="totals"></dl>
+        <p class="note">Kept for about a year, on this computer only.</p>
+        <button id="clear" type="button">Clear history</button>
+        <div id="confirm" role="group" aria-label="Clear all history?" hidden>
+          <p>Clear it all? This cannot be undone.</p>
+          <button id="yes" type="button" class="danger">Yes, clear it</button>
+          <button id="keep" type="button">Keep it</button>
+        </div>
+      </div>
+    </main>
+    <script src="stats.js"></script>
+  </body>
+</html>

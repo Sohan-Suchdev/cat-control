@@ -2,7 +2,8 @@ import { isSessionLength, parseDuration } from "../shared/duration";
 import { send } from "../shared/messages";
 import { parseState, type State } from "../shared/state";
 import { loadState, watch } from "../shared/storage";
-import { countdown, describeResult, typedLength } from "../shared/text";
+import { countdown, describeResult, describeStreak, typedLength } from "../shared/text";
+import { parseHistory, streaks } from "../shared/history";
 import { showCats } from "./cats";
 import { showThemes } from "./theme";
 import { currentSite, onAdd, renderList } from "./list";
@@ -50,11 +51,18 @@ function render() {
   if (result) $("result").textContent = `Last session. ${describeResult(result)}`;
   renderList(state, here);
   drawDial();
+  void showStreak();
 }
 
 function complain(problem: string) {
   $("badtime").textContent = problem;
   time.setAttribute("aria-invalid", String(Boolean(problem)));
+}
+
+async function showStreak() {
+  const { history } = await chrome.storage.local.get("history");
+  const { current } = streaks(parseHistory(history), Date.now());
+  $("streak").textContent = describeStreak(current);
 }
 
 function setMinutes(value: number) {
@@ -106,6 +114,10 @@ $("start").onclick = () => {
 };
 $("stop").onclick = () => {
   void chrome.tabs.create({ url: chrome.runtime.getURL("block.html?quit") });
+  window.close();
+};
+$("stats").onclick = () => {
+  void chrome.tabs.create({ url: chrome.runtime.getURL("stats.html") });
   window.close();
 };
 onAdd(() => state.sites);

@@ -90,6 +90,9 @@ export function createGrab(world: World, onCaught: () => void) {
     cat.say(HOLDING, 3);
     yield* wait(KEEP_SECS);
     give();
+    if (!world.remark) return;
+    yield* wait(2.2);
+    cat.say(world.remark, 3.4);
   }
 
   return { run, give };

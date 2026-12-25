@@ -16,6 +16,9 @@ import {
 import { choose, PICKED_UP, SEARCH_SLAP } from "../shared/dialogue";
 import { siteName } from "../shared/blocklist";
 import { savePlacement, watch } from "../shared/storage";
+import { parseHistory } from "../shared/history";
+import { quietMemory } from "../shared/remember";
+import { parseState } from "../shared/state";
 import { HIT_AT, planPounce } from "./pounce";
 import { scatter } from "./scatter";
 import { watchSearches } from "./watchSearches";
@@ -130,6 +133,17 @@ export function createCompanion(initial: Placement) {
     grip.style.display = hovered || drag?.kind === "resize" ? "block" : "none";
   }
 
+  /** Her usual remark, or a true one about today if there is one and she did not just say it. */
+  async function chatter(usual: string) {
+    const stored = await chrome.storage.local.get(["history", "state", "remembered"]);
+    const { session } = parseState(stored.state);
+    const memory = quietMemory(parseHistory(stored.history), session, Date.now());
+    const line = memory && memory !== stored.remembered ? memory : usual;
+    void chrome.storage.local.set({ remembered: line });
+    bubble.say(line);
+    layout();
+  }
+
   function tick() {
     if (!chrome.runtime?.id) return destroy(); // the extension was reloaded or removed
     const time = now();
@@ -137,7 +151,7 @@ export function createCompanion(initial: Placement) {
     last = time;
 
     const { mood, line } = brain.tick(time);
-    if (line && !drag && !pounce) bubble.say(line);
+    if (line && !drag && !pounce) void chatter(line);
     if (pounce) pounceStep(time - pounce.since);
     else {
       if (drag?.kind === "move") actor.play("fall");

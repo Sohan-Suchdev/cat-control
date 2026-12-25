@@ -4,11 +4,13 @@ import { catName, followName } from "../pet/followName";
 import { followTheme } from "../pet/followTheme";
 import { blockedSite, siteName } from "../shared/blocklist";
 import { arrival, BACK_TO_WORK, DONE } from "../shared/dialogue";
+import { parseHistory, streaks } from "../shared/history";
+import { memories, recall } from "../shared/remember";
 import { type Arrival, arrive, send } from "../shared/messages";
 import { displayName } from "../shared/packs";
 import { parseState, type State } from "../shared/state";
 import { loadState, watch } from "../shared/storage";
-import { countdown, describeResult } from "../shared/text";
+import { countdown, describeResult, describeStreak } from "../shared/text";
 import { createGrab } from "./moves/grab";
 import { push } from "./moves/push";
 import { shred } from "./moves/shred";
@@ -55,11 +57,17 @@ function finished({ result }: State) {
     ]);
     return sign.hang();
   }
-  sign.write(result.early ? "Session ended early" : "Session complete", describeResult(result), [
-    "Done",
-    () => void closeThisTab(),
-  ]);
+  sign.write(
+    result.early ? "Session ended early" : "Session complete",
+    describeResult(result),
+    ["Done", () => void closeThisTab()],
+    ["Stats", () => location.assign("stats.html")],
+  );
   sign.hang();
+  void chrome.storage.local.get("history").then(({ history }) => {
+    const { current } = streaks(parseHistory(history), Date.now());
+    sign.line(`${describeResult(result)} · ${describeStreak(current)}`);
+  });
   stage.world.cat.set(result.early ? "grumpy" : "celebrate");
   stage.world.cat.say(result.early ? DONE.early : DONE.full, 4);
 }
@@ -88,15 +96,27 @@ function closedSign(state: State, site: string, onQuit: () => void) {
   }, 1000);
 }
 
+/** Now and then, something true from before to say about this visit. */
+async function remember(state: State, visit: Arrival) {
+  const stored = await chrome.storage.local.get(["history", "remembered"]);
+  if (!state.session) return undefined;
+  const history = parseHistory(stored.history);
+  const facts = { history, session: state.session, site: visit.site, now: Date.now() };
+  const line = recall(memories(facts), stored.remembered as string | undefined);
+  if (line) void chrome.storage.local.set({ remembered: line });
+  return line;
+}
+
 /** Plays whatever the background chose for this visit, or goes straight to her room. */
 async function play(visit: Arrival | null) {
   const { world } = stage;
   if (visit) world.visits = visit.visits;
+  const usual = () => world.remark ?? arrival(world.visits);
   if (stage.still.matches || !visit) {
     // With reduced motion there is no theatre, just the closed room.
     stage.home();
     sign.hang();
-    if (visit) world.cat.say(arrival(visit.visits), 2.4);
+    if (visit) world.cat.say(usual(), 2.4);
     return stage.rest();
   }
   if (visit.move === "grab") return stage.play(grab.run());
@@ -107,7 +127,7 @@ async function play(visit: Arrival | null) {
   if (!page) {
     stage.home();
     sign.hang();
-    world.cat.say(arrival(visit.visits), 2.4);
+    world.cat.say(usual(), 2.4);
     return stage.rest();
   }
   world.dark = 1;
@@ -187,6 +207,7 @@ async function main() {
   }
   if (mode === "?quit") return openPuzzle(state.session.hints);
   closedSign(state, site!, () => openPuzzle(state.session?.hints ?? 0));
+  if (visit) stage.world.remark = await remember(state, visit);
   await play(visit);
 }
 

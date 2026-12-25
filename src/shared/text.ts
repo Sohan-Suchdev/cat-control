@@ -21,3 +21,5 @@ export const showLength = (minutes: number) =>
 
 export const describeResult = ({ minutes, visits, caught }: Result) =>
   `Focused: ${showLength(minutes)} · Blocked visits: ${visits} · Cursor caught: ${caught}`;
+
+export const describeStreak = (days: number) => `Streak: ${days} ${days === 1 ? "day" : "days"}`;

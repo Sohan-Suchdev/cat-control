@@ -38,6 +38,7 @@ const bundle = await context({
     popup: "src/popup/popup.ts",
     block: "src/block/main.ts",
     newtab: "src/newtab/main.ts",
+    stats: "src/stats/main.ts",
   },
   outdir: "dist",
   bundle: true,

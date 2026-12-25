@@ -22,5 +22,3 @@ export async function loadState(): Promise<State> {
   const { state } = await chrome.storage.local.get("state");
   return parseState(state);
 }
-
-export const saveState = (state: State) => chrome.storage.local.set({ state });

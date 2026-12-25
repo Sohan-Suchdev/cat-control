@@ -22,6 +22,17 @@ export const JAM_HINT = "that one.";
 export const SOLVED = "traitor.";
 export const DONE = { full: "you did it!!", early: "fine." };
 
+/** Only said when the history bears them out. */
+export const SHE_REMEMBERS = {
+  times: (n: string) => `that's ${n} times today.`,
+  again: (site: string) => `${site}. again. of course.`,
+  doingWell: "you were doing so well.",
+  streak: (n: string) => `${n} days in a row. don't ruin it.`,
+  yesterday: (minutes: number) =>
+    `yesterday you lasted ${minutes} minute${minutes === 1 ? "" : "s"}.`,
+  suspicious: "not one visit today. suspicious.",
+};
+
 export const RULES = {
   naps: "Every row, column and blanket gets exactly one cat, and cats never touch, not even at the corners.",
   jam: (name: string) =>
