@@ -33,6 +33,9 @@ export const SHE_REMEMBERS = {
   suspicious: "not one visit today. suspicious.",
 };
 
+/** Left where a distracting part of a page used to be. */
+export const HIDDEN_NOTE = "Nothing to chase here. Look up what you came for.";
+
 export const RULES = {
   naps: "Every row, column and blanket gets exactly one cat, and cats never touch, not even at the corners.",
   jam: (name: string) =>

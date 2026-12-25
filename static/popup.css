@@ -224,6 +224,42 @@ input {
   text-align: left;
   font-weight: 600;
 }
+details {
+  margin-top: 16px;
+  padding: 8px 10px;
+  border: 2px solid var(--edge);
+  text-align: left;
+}
+summary {
+  font-family: "Pixelify Sans", system-ui;
+  font-weight: 700;
+  font-size: 17px;
+  cursor: pointer;
+}
+summary span,
+details p {
+  color: var(--muted);
+  font: 13px system-ui;
+}
+details label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font: 14px system-ui;
+}
+details input {
+  flex: none;
+  accent-color: var(--teal);
+}
+#when {
+  display: flex;
+  gap: 16px;
+  margin: 4px 0;
+}
+details h3 {
+  margin: 8px 0 2px;
+}
 #themes {
   display: flex;
   margin-top: 8px;

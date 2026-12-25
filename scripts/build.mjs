@@ -34,6 +34,7 @@ async function writeIcons() {
 const bundle = await context({
   entryPoints: {
     content: "src/content/index.ts",
+    hide: "src/hide/content.ts",
     worker: "src/background/worker.ts",
     popup: "src/popup/popup.ts",
     block: "src/block/main.ts",

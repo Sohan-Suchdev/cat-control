@@ -10,6 +10,17 @@
   },
   "content_scripts": [
     {
+      "matches": [
+        "*://*.youtube.com/*",
+        "*://*.instagram.com/*",
+        "*://*.x.com/*",
+        "*://*.twitter.com/*",
+        "*://*.reddit.com/*"
+      ],
+      "js": ["hide.js"],
+      "run_at": "document_start"
+    },
+    {
       "matches": ["http://*/*", "https://*/*"],
       "js": ["content.js"],
       "run_at": "document_idle"

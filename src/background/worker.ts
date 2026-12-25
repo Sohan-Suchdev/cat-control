@@ -62,12 +62,14 @@ async function reconcile() {
 
 /** Chrome only adds her to pages loaded from now on, so put her on those already open. */
 async function addToOpenTabs() {
-  for (const tab of await chrome.tabs.query(WEB))
-    if (tab.id !== undefined)
-      // Some pages, such as the extension store, refuse scripts.
-      void chrome.scripting
-        .executeScript({ target: { tabId: tab.id }, files: ["content.js"] })
-        .catch(() => {});
+  // Each script of hers, on the pages the manifest gives it.
+  for (const { matches, js } of chrome.runtime.getManifest().content_scripts ?? [])
+    for (const tab of await chrome.tabs.query({ url: matches }))
+      if (tab.id !== undefined)
+        // Some pages, such as the extension store, refuse scripts.
+        void chrome.scripting
+          .executeScript({ target: { tabId: tab.id }, files: js! })
+          .catch(() => {});
 }
 
 chrome.runtime.onMessage.addListener((request: Request, sender, respond) => {
