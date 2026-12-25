@@ -1,5 +1,6 @@
 /* The Box jam board: drag the boxes, or move a focused one with the arrow keys. */
 import { EXIT, makeJam, movesFor, SIZE, solveJam } from "../../puzzles/jam";
+import { catName } from "../../pet/followName";
 import { clamp } from "../../rory/math";
 import { JAM_HINT, RULES } from "../../shared/dialogue";
 import type { Make } from "./board";
@@ -26,7 +27,7 @@ export const jam: Make = ({ board, status, say, won }) => {
       "aria-label",
       k
         ? `box ${k}, slides ${piece.across ? "left and right" : "up and down"}`
-        : "Rory, slides left and right",
+        : `${catName()}, slides left and right`,
     );
     button.style.width = `${(piece.across ? piece.length : 1) * CELL}%`;
     button.style.height = `${(piece.across ? 1 : piece.length) * CELL}%`;
@@ -98,7 +99,7 @@ export const jam: Make = ({ board, status, say, won }) => {
 
   return {
     title: "Box jam",
-    rules: RULES.jam,
+    rules: RULES.jam(catName()),
     recoat,
     hint() {
       const next = done ? undefined : solveJam(pieces, at, 60_000)?.[0];

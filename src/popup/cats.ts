@@ -1,5 +1,7 @@
 /* The cat picker, and the chosen one sitting beside the dial. */
 import { followCat } from "../pet/follow";
+import { catName, followName } from "../pet/followName";
+import { NAME_LENGTH, parseName } from "../shared/name";
 import { catPicture, FACE, WHOLE } from "../pet/pictures";
 import { CAT_IDS, CATS, chosenCat } from "../rory/cats";
 
@@ -29,7 +31,19 @@ function render() {
   $("sitter").replaceChildren(catPicture(chosen, WHOLE));
 }
 
+/** The box shows her name, or stays empty behind "Rory" when she has no other. */
+function nameBox() {
+  const input = $("name") as HTMLInputElement;
+  input.maxLength = NAME_LENGTH * 2;
+  const show = () => (input.value = catName() === parseName("") ? "" : catName());
+  input.onchange = () => void chrome.storage.local.set({ name: parseName(input.value) });
+  return show;
+}
+
 export async function showCats() {
+  const show = nameBox();
+  await followName(show);
+  show();
   build();
   await followCat(render);
   render();

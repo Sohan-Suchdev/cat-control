@@ -1,5 +1,6 @@
 /* One page, three uses: the block itself, giving up early (?quit) and the finish (?done). */
 import { followCat } from "../pet/follow";
+import { catName, followName } from "../pet/followName";
 import { followTheme } from "../pet/followTheme";
 import { blockedSite, siteName } from "../shared/blocklist";
 import { arrival, BACK_TO_WORK, DONE } from "../shared/dialogue";
@@ -66,7 +67,7 @@ function finished({ result }: State) {
 /** The blocked-site sign, with the time left counting down. */
 function closedSign(state: State, site: string, onQuit: () => void) {
   const left = () =>
-    `Rory has seen to it. ${countdown((state.session?.endsAt ?? 0) - Date.now())} to go.`;
+    `${catName()} has seen to it. ${countdown((state.session?.endsAt ?? 0) - Date.now())} to go.`;
   sign.write(
     `${displayName(site, siteName(site))} is closed`,
     left(),
@@ -129,6 +130,9 @@ async function main() {
   let redecorate = () => {};
   await followCat(() => redecorate());
   const theme = await followTheme(() => redecorate());
+  const label = () => $canvas().setAttribute("aria-label", `${catName()} the cat in her room`);
+  await followName(label);
+  label();
   stage = createStage($canvas(), sign.hang, theme.night);
   grab = createGrab(stage.world, () => void send({ type: "caught" }));
   const puzzles = createPuzzles(stage.world.cat, () => {

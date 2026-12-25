@@ -24,7 +24,8 @@ export const DONE = { full: "you did it!!", early: "fine." };
 
 export const RULES = {
   naps: "Every row, column and blanket gets exactly one cat, and cats never touch, not even at the corners.",
-  jam: "Clear the light row so Rory can walk out through the gap on the right. Boxes only slide along their length.",
+  jam: (name: string) =>
+    `Clear the light row so ${name} can walk out through the gap on the right. Boxes only slide along their length.`,
 };
 
 /** Third visit onwards she has had enough. */

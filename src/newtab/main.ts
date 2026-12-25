@@ -3,6 +3,7 @@ import { createStage } from "../block/stage";
 import { scatter } from "../content/scatter";
 import { watchSearches } from "../content/watchSearches";
 import { followCat } from "../pet/follow";
+import { catName, followName } from "../pet/followName";
 import { followTheme } from "../pet/followTheme";
 import { siteName } from "../shared/blocklist";
 import { choose, SEARCH_SLAP } from "../shared/dialogue";
@@ -38,7 +39,14 @@ function showSession() {
   if (session) $("left").textContent = `${countdown(session.endsAt - Date.now())} to go`;
 }
 
+function showName() {
+  document.title = `${catName()}'s room`;
+  $("room").setAttribute("aria-label", `${catName()} the cat in her room`);
+}
+
 async function room() {
+  await followName(showName);
+  showName();
   let redecorate = () => {};
   await followCat(() => redecorate());
   const theme = await followTheme(() => redecorate());
