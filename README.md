@@ -12,7 +12,7 @@ You set a timer and pick the sites you waste time on. If you open one anyway, Ro
 - Four ways of stopping you: clawing the page up, slapping the letters off, pushing it off the
   screen, or taking your cursor
 - Ending early means solving a puzzle, and you only get one hint
-- Hides just the distracting bits of YouTube, Instagram, X and Reddit if you don\x27t want to block
+- Hides just the distracting bits of YouTube, Instagram, X and Reddit if you don't want to block
   the whole site
 - Streaks and history
 - Seven cats, a name of your choice, and light and dark themes
@@ -35,7 +35,7 @@ deleted straight after. Everything is stored on your computer and nothing is sen
 
 ## Layout
 
-- `src/rory` is the cat\x27s art and animation
+- `src/rory` is the cat's art and animation
 - `src/pet` is how she behaves and gets drawn
 - `src/content` is what runs on web pages
 - `src/background` is sessions and blocking
@@ -57,7 +57,7 @@ very open to replacing it with work from actual artists. If that's you, open an 
 
 ## Credits
 
-- Cat naps is a version of Star Battle, which LinkedIn\x27s Queens is also based on
+- Cat naps is a version of Star Battle, which LinkedIn's Queens is also based on
 - Box jam is a version of Rush Hour
 - Hiding feeds was inspired by Unhook and News Feed Eradicator, and streaks by focus apps such as
   Forest
