@@ -18,6 +18,11 @@ function start() {
   const inSession = () => Boolean(state?.session && Date.now() < state.session.endsAt);
 
   function apply() {
+    // Updated, reloaded or switched off: these listeners live on, and must hide nothing.
+    if (!chrome.runtime?.id) {
+      clearInterval(timer);
+      return style.remove();
+    }
     address = location.href;
     const active = activeSwitches(address, hide, inSession());
     const watch = shortsAsWatch(address);
@@ -29,11 +34,8 @@ function start() {
 
   /** Addresses change and tabs are drawn without a new page, so look again now and then. */
   function check() {
-    if (!chrome.runtime?.id) {
-      clearInterval(timer);
-      return style.remove();
-    }
     apply();
+    if (!chrome.runtime?.id) return;
     for (const { preferSecondTab } of activeSwitches(location.href, hide, inSession())) {
       if (!preferSecondTab?.path.test(location.pathname)) continue;
       const [first, second] = document.querySelectorAll<HTMLElement>(preferSecondTab.tabs);

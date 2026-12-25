@@ -44,8 +44,8 @@ function change(history: History, time: number, update: (day: Day) => Partial<Da
   const key = dayKey(time);
   const day = history[key] ?? EMPTY;
   const next = { ...history, [key]: { ...day, ...update(day) } };
-  const old = Object.keys(next).sort().slice(0, -KEEP);
-  for (const stale of old) delete next[stale];
+  const oldest = dayKey(shiftDay(time, 1 - KEEP));
+  for (const stale of Object.keys(next)) if (stale < oldest) delete next[stale];
   return next;
 }
 

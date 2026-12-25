@@ -50,12 +50,17 @@ describe("what she remembers", () => {
     const history = {
       "2026-03-07": day({}, 1),
       "2026-03-08": day({}, 1),
-      "2026-03-09": day({}, 1, 12),
+      "2026-03-09": day({}, 1),
     };
-    expect(memories(facts(history))).toEqual([
-      "three days in a row. don't ruin it.",
+    expect(memories(facts(history))).toEqual(["three days in a row. don't ruin it."]);
+    expect(memories(facts({ "2026-03-09": day({}, 0, 12) }))).toEqual([
       "yesterday you lasted 12 minutes.",
     ]);
+  });
+
+  it("does not bring up giving up when yesterday also went well, or lasted no time", () => {
+    expect(memories(facts({ "2026-03-09": day({}, 1, 12) }))).toEqual([]);
+    expect(memories(facts({ "2026-03-09": day({}, 0, 0) }))).toEqual([]);
   });
 
   it("speaks only now and then, and never the same line twice running", () => {
@@ -67,15 +72,16 @@ describe("what she remembers", () => {
   });
 
   it("finds a clean day suspicious, half an hour into a session", () => {
-    const quiet = (history: History, minutes: number, inSession = true) =>
+    const quiet = (history: History, minutes: number, inSession = true, visits = 0) =>
       quietMemory(
         history,
-        inSession ? { startedAt: at(10, 12) } : null,
+        inSession ? { startedAt: at(10, 12), visits } : null,
         at(10, 12) + minutes * MINUTE,
       );
     expect(quiet({}, 31)).toBe("not one visit today. suspicious.");
     expect(quiet({}, 29)).toBeUndefined();
     expect(quiet({}, 31, false)).toBeUndefined();
     expect(quiet({ "2026-03-10": day({ "youtube.com": 1 }) }, 31)).toBeUndefined();
+    expect(quiet({}, 31, true, 1)).toBeUndefined();
   });
 });

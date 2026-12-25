@@ -36,13 +36,17 @@ function nameBox() {
   const input = $("name") as HTMLInputElement;
   input.maxLength = NAME_LENGTH * 2;
   const show = () => (input.value = catName() === parseName("") ? "" : catName());
-  input.onchange = () => void chrome.storage.local.set({ name: parseName(input.value) });
+  // Saved as typed, since closing the popup gives no other chance; tidied on leaving the box.
+  input.oninput = () => void chrome.storage.local.set({ name: parseName(input.value) });
+  input.onchange = show;
   return show;
 }
 
 export async function showCats() {
   const show = nameBox();
-  await followName(show);
+  await followName(() => {
+    if (document.activeElement !== $("name")) show();
+  });
   show();
   build();
   await followCat(render);

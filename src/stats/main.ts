@@ -4,6 +4,7 @@ import { catName, followName } from "../pet/followName";
 import { followTheme } from "../pet/followTheme";
 import { catPicture, WHOLE } from "../pet/pictures";
 import { chosenCat } from "../rory/cats";
+import type { Request } from "../shared/messages";
 import { parseHistory, streaks, topSites, totals, week } from "../shared/history";
 import { watch } from "../shared/storage";
 import { longTime } from "../shared/text";
@@ -91,7 +92,7 @@ function ask(asking: boolean) {
 $("clear").onclick = () => ask(true);
 $("keep").onclick = () => ask(false);
 $("yes").onclick = async () => {
-  await chrome.storage.local.remove(["history", "remembered"]);
+  await chrome.runtime.sendMessage({ type: "clearHistory" } satisfies Request);
   ask(false);
 };
 

@@ -138,9 +138,10 @@ export function createCompanion(initial: Placement) {
     const stored = await chrome.storage.local.get(["history", "state", "remembered"]);
     const { session } = parseState(stored.state);
     const memory = quietMemory(parseHistory(stored.history), session, Date.now());
-    const line = memory && memory !== stored.remembered ? memory : usual;
-    void chrome.storage.local.set({ remembered: line });
-    bubble.say(line);
+    const fresh = memory !== stored.remembered ? memory : undefined;
+    // Only memories are noted, or her small talk would let one be repeated.
+    if (fresh) void chrome.storage.local.set({ remembered: fresh });
+    bubble.say(fresh ?? usual);
     layout();
   }
 

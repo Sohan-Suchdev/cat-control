@@ -13,7 +13,8 @@ export const x: SiteRules = {
       label: "For you and trending",
       parts: [
         {
-          hide: ['[data-testid="sidebarColumn"] section', 'a[href="/explore"]'],
+          // The way into Explore stays: in a narrow window it is the way to search.
+          hide: ['[data-testid="sidebarColumn"] section'],
         },
         { hide: [`${PRIMARY} section`], path: /^\/explore/, note: PRIMARY },
         {

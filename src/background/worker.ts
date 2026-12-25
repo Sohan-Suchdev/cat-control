@@ -79,6 +79,9 @@ chrome.runtime.onMessage.addListener((request: Request, sender, respond) => {
     const tabId = sender.tab?.id;
     if (tabId === undefined) return false;
     void collect(tabId).then(respond);
+  } else if (request.type === "clearHistory") {
+    // In the queue, so a change already under way cannot write the old history back.
+    void enqueue(() => chrome.storage.local.remove(["history", "remembered"])).then(respond);
   } else void enqueue(() => dispatch(request)).then(respond);
   return true;
 });

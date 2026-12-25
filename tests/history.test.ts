@@ -82,6 +82,14 @@ describe("recording", () => {
   });
 });
 
+describe("age", () => {
+  it("drops days over a year old, however few there are", () => {
+    const old = session({}, at(1, 9), at(1, 10));
+    const history = session(old, at(400, 9), at(400, 10));
+    expect(Object.keys(history)).toEqual([dayKey(at(400))]);
+  });
+});
+
 describe("streaks", () => {
   const days = (...dates: number[]) =>
     dates.reduce<History>((history, d) => session(history, at(d, 9), at(d, 10)), {});

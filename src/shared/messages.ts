@@ -32,7 +32,7 @@ export interface Arrival {
   bits?: Bits;
 }
 
-export type Request = Action | { type: "arrive" };
+export type Request = Action | { type: "arrive" } | { type: "clearHistory" };
 
 export const send = (action: Action): Promise<unknown> => chrome.runtime.sendMessage(action);
 

@@ -24,13 +24,15 @@ export function memories({ history, session, site, now }: Facts) {
   const times = today?.visits[site] ?? 0;
   const worst = today ? topSites({ today }, 1)[0]?.[1] : 0;
   const streak = streaks(history, now).current;
-  const gaveUp = history[dayKey(shiftDay(now, -1))]?.gaveUp;
+  // Only a day with nothing finished: otherwise it is not how long they lasted.
+  const before = history[dayKey(shiftDay(now, -1))];
+  const gaveUp = before?.finished ? undefined : before?.gaveUp;
   const lines: (string | false)[] = [
     times >= 3 && SHE_REMEMBERS.times(inWords(times)),
     times >= 2 && times === worst && SHE_REMEMBERS.again(displayName(site, siteName(site))),
     session.visits === 1 && now - session.startedAt >= 20 * MINUTE && SHE_REMEMBERS.doingWell,
     streak >= 3 && SHE_REMEMBERS.streak(inWords(streak)),
-    gaveUp !== undefined && SHE_REMEMBERS.yesterday(gaveUp),
+    !!gaveUp && SHE_REMEMBERS.yesterday(gaveUp),
   ];
   return lines.filter((line) => line !== false);
 }
@@ -49,10 +51,11 @@ export function recall(
 /** For the corner of an ordinary page, half an hour into a session with a clean day. */
 export function quietMemory(
   history: History,
-  session: Pick<Session, "startedAt"> | null,
+  session: Pick<Session, "startedAt" | "visits"> | null,
   now: number,
 ) {
-  if (!session || now - session.startedAt < 30 * MINUTE) return undefined;
+  // The session's own count too, in case the history was cleared part way through.
+  if (!session || session.visits || now - session.startedAt < 30 * MINUTE) return undefined;
   const visits = Object.values(history[dayKey(now)]?.visits ?? {});
   return visits.length ? undefined : SHE_REMEMBERS.suspicious;
 }
