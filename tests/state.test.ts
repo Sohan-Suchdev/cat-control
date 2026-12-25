@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+import { apply, EMPTY_STATE, MOVES, parseState, type State } from "../src/shared/state";
+
+const MINUTE = 60_000;
+const random = () => 0.5;
+const step = (state: State, action: Parameters<typeof apply>[1], now = 0) =>
+  apply(state, action, now, random).state;
+const running = () =>
+  step(step(EMPTY_STATE, { type: "addSite", site: "youtube.com" }), { type: "start", minutes: 25 });
+
+describe("sites", () => {
+  it("normalises and de-duplicates what is added", () => {
+    let state = step(EMPTY_STATE, { type: "addSite", site: "https://www.reddit.com/r/all" });
+    state = step(state, { type: "addSite", site: "reddit.com" });
+    expect(state.sites).toEqual(["reddit.com"]);
+  });
+
+  it("can be added during a session but not removed", () => {
+    let state = step(running(), { type: "addSite", site: "reddit.com" });
+    state = step(state, { type: "removeSite", site: "youtube.com" });
+    expect(state.sites).toEqual(["youtube.com", "reddit.com"]);
+    state = step(state, { type: "finish", early: true }, MINUTE);
+    expect(step(state, { type: "removeSite", site: "youtube.com" }).sites).toEqual(["reddit.com"]);
+  });
+});
+
+describe("session", () => {
+  it("is stored by its end time", () => {
+    expect(running().session).toMatchObject({ startedAt: 0, endsAt: 25 * MINUTE });
+  });
+
+  it("cannot be restarted or given a silly length", () => {
+    const again = step(running(), { type: "start", minutes: 5 }, MINUTE);
+    expect(again.session?.endsAt).toBe(25 * MINUTE);
+    expect(step(EMPTY_STATE, { type: "start", minutes: -3 }).session).toBeNull();
+    expect(step(EMPTY_STATE, { type: "start", minutes: NaN }).session).toBeNull();
+  });
+
+  it("only finishes by itself once time is up", () => {
+    expect(step(running(), { type: "finish", early: false }, MINUTE).session).not.toBeNull();
+    const done = step(running(), { type: "finish", early: false }, 99 * MINUTE);
+    expect(done.session).toBeNull();
+    expect(done.result).toEqual({ minutes: 25, visits: 0, caught: 0, early: false });
+  });
+
+  it("counts visits to blocked sites and caught cursors", () => {
+    const visit = apply(running(), { type: "visit", url: "https://m.youtube.com/" }, 1, random);
+    expect(visit.visit).toMatchObject({ visits: 1, site: "youtube.com" });
+    expect(MOVES).toContain(visit.visit?.move);
+    const state = step(visit.state, { type: "caught" });
+    const done = step(state, { type: "finish", early: true }, 10 * MINUTE);
+    expect(done.result).toEqual({ minutes: 10, visits: 1, caught: 1, early: true });
+  });
+
+  it("ignores visits to other sites or outside a session", () => {
+    const action = { type: "visit", url: "https://example.com/" } as const;
+    expect(apply(running(), action, 1, random).visit).toBeUndefined();
+    const late = { type: "visit", url: "https://youtube.com/" } as const;
+    expect(apply(running(), late, 26 * MINUTE, random).visit).toBeUndefined();
+  });
+
+  it("plays every move once before repeating, and never the same twice in a row", () => {
+    let state = running();
+    const played: string[] = [];
+    let seed = 0.1;
+    for (let i = 0; i < 40; i++) {
+      seed = (seed * 9301 + 0.49297) % 1;
+      const result = apply(state, { type: "visit", url: "https://youtube.com" }, 1, () => seed);
+      state = result.state;
+      played.push(result.visit!.move);
+    }
+    for (let i = 0; i < 40; i += 4) expect(new Set(played.slice(i, i + 4)).size).toBe(4);
+    expect(played.some((move, i) => move === played[i - 1])).toBe(false);
+  });
+});
+
+describe("parseState", () => {
+  it("survives anything in storage", () => {
+    for (const bad of [undefined, null, 4, "x", { sites: 3, session: {} }])
+      expect(parseState(bad)).toEqual(EMPTY_STATE);
+    expect(parseState(running())).toEqual(running());
+  });
+});
