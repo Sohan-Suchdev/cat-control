@@ -29,8 +29,7 @@ header {
   image-rendering: pixelated;
 }
 h1,
-h2,
-.streaks dd {
+h2 {
   font-family: "Pixelify Sans", system-ui;
   font-weight: 700;
 }
@@ -56,8 +55,10 @@ h2 {
   background: var(--surface);
   text-align: center;
 }
+/* Plain figures: the pixel font draws 2 and 7 too much like 8 and 1. */
 .streaks dd {
   font-size: 30px;
+  font-weight: 700;
 }
 #week {
   display: grid;

@@ -6,7 +6,7 @@ import { catPicture, WHOLE } from "../pet/pictures";
 import { chosenCat } from "../rory/cats";
 import { parseHistory, streaks, topSites, totals, week } from "../shared/history";
 import { watch } from "../shared/storage";
-import { showLength } from "../shared/text";
+import { longTime } from "../shared/text";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -70,7 +70,7 @@ async function render() {
 
   const all = totals(history);
   const rows: [string, string][] = [
-    ["Time focused", showLength(all.minutes)],
+    ["Time focused", longTime(all.minutes)],
     ["Sessions finished", String(all.finished)],
     ["Sessions ended early", String(all.early)],
     ["Blocked visits", String(all.visits)],
