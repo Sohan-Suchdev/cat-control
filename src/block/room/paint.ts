@@ -1,14 +1,15 @@
-/* Rory's room, painted once. Only the fish move afterwards. */
+/* Rory's room, painted once, by day or by night. Only the fish move afterwards. */
 import { pillowX, type View } from "../view";
 import { portraitArt, windowArt } from "./art";
 import { type Camera, createCamera } from "./camera";
-import { cabinet, catTree, lamp, pillow, plant } from "./furniture";
+import { cabinet, catTree, lamp, pillow, plant, type Water } from "./furniture";
+import { dusk } from "./night";
 import { canvas, type Context, context, dot, LINE, RAMP, slab } from "./pixels";
 
 export interface Room {
   picture: HTMLCanvasElement;
   /** Where the fish tank's water is, if the window is wide enough to have one. */
-  fish?: [number, number];
+  fish?: Water;
 }
 
 const WALL = ["#e6d7b8", "#e9dbbd", "#ecdfc3", "#efe3c9"];
@@ -73,13 +74,14 @@ function rug(c: Context, { floorAt }: Camera, view: View, wide: boolean) {
     }
 }
 
-export function paintRoom(view: View, hour = new Date().getHours()): Room {
+/** `night` is the dark theme; otherwise the window still shows the time of day. */
+export function paintRoom(view: View, night = false, hour = new Date().getHours()): Room {
   const { roomWidth: width, roomHeight: height, floorY } = view;
   const picture = canvas(width, height);
   const c = context(picture);
   const camera = createCamera(view, c);
   const wide = width >= 380;
-  const day = hour > 6 && hour < 17;
+  const day = !night && hour > 6 && hour < 17;
 
   walls(c, view);
   floor(c, camera, view);
@@ -103,11 +105,13 @@ export function paintRoom(view: View, hour = new Date().getHours()): Room {
   }
   lamp(camera, view);
   pillow(camera, view);
+  if (night)
+    dusk(c, camera, view, { window: [wx - (ww >> 1) - 1, wy + 11, ww + 3, wh + 2], water: fish });
   return { picture, fish };
 }
 
 /** Two fish and their bubbles, drawn over the painted tank. */
-export function swim(c: Context, [a, b]: [number, number], time: number, unit: number) {
+export function swim(c: Context, [a, b]: Water, time: number, unit: number) {
   const block = (fill: string, x: number, y: number, w: number, h: number) => {
     c.fillStyle = fill;
     c.fillRect(Math.round(x) * unit, Math.round(y) * unit, w * unit, h * unit);

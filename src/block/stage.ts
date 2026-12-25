@@ -11,7 +11,7 @@ import { measure, pillow } from "./view";
 /** Frames a second when nothing but pottering is going on. */
 const IDLE_RATE = 20;
 
-export function createStage(element: HTMLCanvasElement, sign: () => void) {
+export function createStage(element: HTMLCanvasElement, sign: () => void, night: () => boolean) {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const c = context(element);
   const world: World = {
@@ -27,7 +27,7 @@ export function createStage(element: HTMLCanvasElement, sign: () => void) {
     sign,
   };
   const { cat, fx } = world;
-  let room = paintRoom(world.view);
+  let room = paintRoom(world.view, night());
   let script: Script | undefined;
   let calm = false;
   let time = 0;
@@ -101,7 +101,7 @@ export function createStage(element: HTMLCanvasElement, sign: () => void) {
   addEventListener("resize", () => {
     world.view = measure();
     size();
-    room = paintRoom(world.view);
+    room = paintRoom(world.view, night());
     // A scene laid out for the old size cannot carry on.
     if (world.layer) {
       home();
@@ -125,9 +125,9 @@ export function createStage(element: HTMLCanvasElement, sign: () => void) {
     calm = true;
   }
 
-  /** Paints the room again, for a new cat in the portrait. */
+  /** Paints the room again, for a new cat in the portrait or a change of theme. */
   function repaint() {
-    room = paintRoom(world.view);
+    room = paintRoom(world.view, night());
     frame(0);
   }
 

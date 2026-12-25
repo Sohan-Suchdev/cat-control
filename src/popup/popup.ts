@@ -4,6 +4,7 @@ import { parseState, type State } from "../shared/state";
 import { loadState, watch } from "../shared/storage";
 import { countdown, describeResult } from "../shared/text";
 import { showCats } from "./cats";
+import { showThemes } from "./theme";
 import { currentSite, onAdd, renderList } from "./list";
 import { MAX_MINUTES, MIN_MINUTES, minutesAt, stepMinutes } from "./dial";
 
@@ -115,6 +116,7 @@ $("stop").onclick = () => {
 onAdd(() => state.sites);
 
 async function main() {
+  await showThemes();
   await showCats();
   const stored = await chrome.storage.local.get("minutes");
   if (typeof stored.minutes === "number" && isSessionLength(stored.minutes))

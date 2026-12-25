@@ -7,12 +7,15 @@ import { type Context, disc, dot, type Ramp, RAMP, speckle } from "./pixels";
 const WATER: Ramp = ["#1d5a6e", "#24708a", "#2f8aa3", "#7cc4cf", "#b9e6ea"];
 const CUSHION: Ramp = ["#6b1a1e", "#982a2a", "#c23a35", "#dc5a4b", "#f08a74"];
 
+/** Left, top, width and height of the water the fish swim in. */
+export type Water = [number, number, number, number];
+
 /** A low cabinet with a fish tank, books and a little pot. Returns where the fish swim. */
-export function cabinet(camera: Camera): [number, number] {
+export function cabinet(camera: Camera): Water {
   const { box, drum, thing, shade } = camera;
   const { wood, gold, linen, leaf, cream } = RAMP;
   const rnd = speckle(3);
-  let water: [number, number] = [0, 0];
+  let water: Water = [0, 0, 0, 0];
   shade(0, 34, 74, 38, 0.26);
   thing((c) => {
     for (const x of [-60, 54]) box(c, [x, x + 6], [0, 9], [40, 48], wood);
@@ -46,7 +49,7 @@ export function cabinet(camera: Camera): [number, number] {
         dot(c, leaf[tone], x + a + Math.round(Math.sin(j * 0.6 + a)), y + h - 6 - j, 2, 1);
     dot(c, "#ffffff80", x + 3, y + 7, 1, 12);
     dot(c, "#ffffff50", x + 5, y + 7, 1, 6);
-    water = [x, y + 4];
+    water = [x, y + 4, w, h];
   });
   thing((c) => {
     let at = -56;
@@ -102,12 +105,17 @@ export function plant(camera: Camera, c: Context, screenX: number) {
   c.drawImage(art, Math.round(x - art.width / 2 - 4), Math.round(y - art.height + 3));
 }
 
+/** Where the lamp stands and how tall it is, for drawing it and for its light at night. */
+export const lampSpot = (camera: Camera, view: View) => ({
+  x: (view.roomWidth - 22 - camera.centre) / 1.04,
+  z: 24,
+  tall: Math.min(112, view.floorY - 62),
+});
+
 export function lamp(camera: Camera, view: View) {
   const { drum, thing, shade, scale, point } = camera;
   const { wood, gold } = RAMP;
-  const x = (view.roomWidth - 22 - camera.centre) / 1.04;
-  const z = 24;
-  const tall = Math.min(112, view.floorY - 62);
+  const { x, z, tall } = lampSpot(camera, view);
   shade(x, z, 18, 18, 0.24);
   thing((c) => {
     drum(c, [x, z], 12, [0, 3], wood);

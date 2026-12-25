@@ -1,0 +1,24 @@
+/* Colours, each with its light and dark value. The page follows the device unless a theme is set. */
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#2e1d1a, #f6e8cf);
+  --paper: light-dark(#fbf1da, #2b2126);
+  --surface: light-dark(#ffffff, #3b2e34);
+  --hover: light-dark(#ffffff, #4a3a41);
+  --muted: light-dark(#7a5a48, #c9ac98);
+  --track: light-dark(#ecdcbb, #4a3a40);
+  --error: light-dark(#a32a18, #ff9d8c);
+  --edge: light-dark(#2e1d1a, #a8866f);
+  --dark: #5d3724;
+  --inner: light-dark(#b57a4c, #7d5237);
+  --on-accent: #ffffff;
+  --coral: #c8452f;
+  --coral-deep: #ab3522;
+  --teal: light-dark(#256f6c, #2a7a74);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}

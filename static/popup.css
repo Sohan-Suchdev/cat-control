@@ -94,7 +94,7 @@ h3 {
   pointer-events: auto;
 }
 #time:not(:read-only):hover {
-  border-bottom-color: #7a5a48;
+  border-bottom-color: var(--muted);
 }
 #time:read-only {
   pointer-events: none;
@@ -103,11 +103,11 @@ h3 {
   font-size: 22px;
 }
 #unit {
-  color: #7a5a48;
+  color: var(--muted);
   font-size: 13px;
 }
 #badtime {
-  color: #a32a18;
+  color: var(--error);
 }
 #dial {
   width: 170px;
@@ -120,7 +120,7 @@ h3 {
   stroke-width: 14;
 }
 #dial .track {
-  stroke: #ecdcbb;
+  stroke: var(--track);
 }
 #arc {
   stroke: var(--coral);
@@ -131,7 +131,7 @@ h3 {
 }
 #dial #handle {
   fill: #fff;
-  stroke: var(--ink);
+  stroke: var(--edge);
   stroke-width: 3;
 }
 button {
@@ -139,14 +139,14 @@ button {
     500 16px/1.1 "Pixelify Sans",
     system-ui;
   color: var(--ink);
-  background: #fff;
-  border: 2px solid var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--edge);
   padding: 8px 12px;
   cursor: pointer;
 }
 button.go {
   background: var(--coral);
-  color: #fff;
+  color: var(--on-accent);
 }
 button.wide {
   width: 100%;
@@ -172,7 +172,7 @@ input:focus-visible,
 .chips button[aria-pressed="true"] {
   background: var(--teal);
   border-color: var(--teal);
-  color: #fff;
+  color: var(--on-accent);
 }
 .chips button:disabled {
   cursor: default;
@@ -196,14 +196,14 @@ form > div:first-of-type {
 input {
   flex: 1;
   padding: 7px 10px;
-  border: 2px solid var(--ink);
-  background: #fff;
+  border: 2px solid var(--edge);
+  background: var(--surface);
   color: var(--ink);
   font: 15px system-ui;
 }
 #oops {
   margin: 6px 0;
-  color: #a32a18;
+  color: var(--error);
 }
 #oops:empty {
   margin: 4px 0;
@@ -211,7 +211,18 @@ input {
 #hint,
 #result {
   margin: 6px 0;
-  color: #7a5a48;
+  color: var(--muted);
+}
+#themes {
+  display: flex;
+  margin-top: 8px;
+}
+#themes button {
+  flex: 1;
+}
+#themes button[aria-pressed="true"] {
+  background: var(--teal);
+  color: var(--on-accent);
 }
 #count {
   margin-top: 16px;
