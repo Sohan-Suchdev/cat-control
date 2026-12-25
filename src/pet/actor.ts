@@ -13,6 +13,8 @@ export interface Motion {
   vy?: number;
   /** While airborne, take-off speed, so the jump pose tracks the real arc. */
   launchSpeed?: number;
+  /** The caller is setting the phase itself. */
+  hold?: boolean;
 }
 
 const FADES: Partial<Record<AnimName, number>> = {
@@ -76,6 +78,16 @@ export function createActor(initial: AnimName, facing: Facing = 1) {
       anim = next;
     },
 
+    seek(at: number) {
+      phase = at;
+    },
+
+    /** Faces a way at once, for a leap that has no time to turn. */
+    snap(direction: Facing) {
+      face = turnTo = direction;
+      turn = 0;
+    },
+
     look(direction: number) {
       const wanted = Math.sign(direction) as Facing | 0;
       if (wanted && wanted !== face && turn === 0) {
@@ -89,7 +101,9 @@ export function createActor(initial: AnimName, facing: Facing = 1) {
       vy = motion.vy ?? 0;
       const { stride, secs } = ANIMS[anim];
       if (stride) phase += (motion.distance ?? 0) / stride;
-      else if (anim === "air" && motion.launchSpeed) {
+      else if (motion.hold) {
+        // Phase stays where it was put.
+      } else if (anim === "air" && motion.launchSpeed) {
         const wanted = clamp(0.5 + (vy / motion.launchSpeed) * 0.5, 0, 1);
         phase += (wanted - phase) * Math.min(1, dt * 22);
       } else phase += dt / secs;

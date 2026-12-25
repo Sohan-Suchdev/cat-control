@@ -3,7 +3,15 @@ import { cp, mkdir, rm, writeFile } from "node:fs/promises";
 
 const watching = process.argv.includes("--watch");
 
-const copyStatic = () => cp("static", "dist", { recursive: true });
+/** The pixel font is bundled, so the extension never asks the network for anything. */
+const FONT = "node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin";
+
+async function copyStatic() {
+  await cp("static", "dist", { recursive: true });
+  await mkdir("dist/fonts", { recursive: true });
+  for (const weight of [500, 700])
+    await cp(`${FONT}-${weight}-normal.woff2`, `dist/fonts/pixelify-${weight}.woff2`);
+}
 
 /** The icon renderer is TypeScript and shares the rig, so bundle it in memory and run it. */
 async function writeIcons() {

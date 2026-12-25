@@ -406,7 +406,55 @@ const cling: Animation = {
   },
 };
 
+/* A walk where every step of a front paw is a slap: wind up high, swing through, plant it,
+   then the other paw. */
+const SLAP_GROUND = 0.46;
+/** When in the cycle each front paw lands its blow. */
+export const SLAP_HITS = [0.31, 0.81];
+/* [time through the swing, x in strides, height] */
+const SWING: [number, number, number][] = [
+  [0.4, -1, 35],
+  [0.58, 9, 33],
+  [0.74, 17, 43],
+];
+
+function slapStep(t: number, home: number, reach: number, slaps: boolean): Point {
+  const u = ((t % 1) + 1) % 1;
+  if (u < SLAP_GROUND) return [home + reach - (2 * reach * u) / SLAP_GROUND, 61];
+  const v = (u - SLAP_GROUND) / (1 - SLAP_GROUND);
+  if (!slaps) return [home - reach + 2 * reach * ease(v), 61 - 5 * S(v * Math.PI)];
+  const keys: [number, number, number][] = [[0, -reach, 61], ...SWING, [1, reach, 61]];
+  let i = 0;
+  while (v > keys[i + 1][0]) i++;
+  const [from, to] = [keys[i], keys[i + 1]];
+  const k = ease((v - from[0]) / (to[0] - from[0]));
+  return [home + from[1] + (to[1] - from[1]) * k, from[2] + (to[2] - from[2]) * k];
+}
+
+const slapwalk: Animation = {
+  secs: 0.6,
+  stride: (2 * 13) / SLAP_GROUND,
+  at: (t) => {
+    const p = trot.at(t);
+    const fn = slapStep(t, 51, 13, true);
+    const ff = slapStep(t + 0.5, 51, 13, true);
+    const up = Math.max(61 - fn[1], 61 - ff[1]) / 28;
+    return {
+      ...p,
+      fn,
+      ff,
+      hn: slapStep(t + 0.25, 35, 13, false),
+      hf: slapStep(t + 0.75, 35, 13, false),
+      reach: 1.3,
+      chest: [p.chest[0], p.chest[1] - up * 3],
+      head: [p.head[0] + up, p.head[1] - up * 2],
+      eyes: "angry",
+    };
+  },
+};
+
 export const moveAnimations = {
+  slapwalk,
   walk,
   trot,
   stalk,

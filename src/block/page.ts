@@ -1,40 +1,52 @@
-/* Handles on the block page's parts, and small ways of writing on it. */
-export const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
-  document.getElementById(id) as T;
+/* The pictured page: a bitmap, plus where the letters and pictures on it are. */
+import type { Bit, Bits, Letter } from "../shared/messages";
+import { canvas, context } from "./room/pixels";
+import type { View } from "./view";
 
-export function say(title: string, sub: string) {
-  $("title").textContent = title;
-  $("sub").textContent = sub;
+export interface Page {
+  image: HTMLCanvasElement;
+  letters: Letter[];
+  blocks: Bit[];
 }
 
-/** Replaces the buttons under the text. The first is the primary one. */
-export function choices(...options: [label: string, run: () => void][]) {
-  const actions = $("actions");
-  const hadFocus = actions.contains(document.activeElement);
-  actions.replaceChildren(
-    ...options.map(([label, run], i) => {
-      const button = document.createElement("button");
-      button.textContent = label;
-      button.className = i === 0 ? "primary" : "";
-      button.onclick = run;
-      return button;
-    }),
-  );
-  // Keeps the keyboard where it was, on the safe choice, without grabbing it from elsewhere.
-  if (hadFocus) actions.querySelector("button")?.focus();
+/** Pages with nearly nothing to find, such as a game or a map, are knocked apart in tiles. */
+export function fillGaps(letters: Letter[], blocks: Bit[], width: number, height: number) {
+  if (letters.length + blocks.length * 8 >= 40) return blocks;
+  const across = Math.max(3, Math.round(width / 220));
+  const down = Math.max(3, Math.round(height / 170));
+  const tiles: Bit[] = [];
+  for (let j = 0; j < down; j++)
+    for (let i = 0; i < across; i++)
+      tiles.push({
+        x: ((i + 0.5) * width) / across,
+        y: ((j + 0.5) * height) / down,
+        w: width / across,
+        h: height / down,
+      });
+  return [...blocks, ...tiles];
 }
 
-/** Leaves the block page: back to what came before, or a fresh tab. */
-export function goBack() {
-  if (location.search !== "?tab" && history.length > 1) history.back();
-  else void chrome.tabs.update({ url: "chrome://newtab" });
-}
+/** The font of a letter at the block page's zoom. */
+const resize = (font: string, by: number) =>
+  font.replace(/(\d+(\.\d+)?)px/, (_, size: string) => `${Number(size) * by}px`);
 
-export async function closeThisTab() {
-  const tab = await chrome.tabs.getCurrent();
-  if (tab?.id === undefined) return;
-  const others = await chrome.tabs.query({ windowId: tab.windowId });
-  // Closing the only tab would close the whole window.
-  if (others.length === 1) await chrome.tabs.create({ windowId: tab.windowId });
-  await chrome.tabs.remove(tab.id);
+export async function loadPage(snapshot: string, bits: Bits, view: View): Promise<Page> {
+  const picture = new Image();
+  picture.src = snapshot;
+  await picture.decode();
+  const image = canvas(view.width * view.dpr, view.height * view.dpr);
+  context(image).drawImage(picture, 0, 0, image.width, image.height);
+
+  // The site may have been zoomed differently from this page.
+  const by = view.width / bits.width;
+  const scaled = <T extends Bit>(b: T): T => ({
+    ...b,
+    x: b.x * by,
+    y: b.y * by,
+    w: b.w * by,
+    h: b.h * by,
+  });
+  const letters = bits.letters.map((l) => ({ ...scaled(l), font: resize(l.font, by) }));
+  const blocks = fillGaps(letters, bits.blocks.map(scaled), view.width, view.height);
+  return { image, letters, blocks };
 }

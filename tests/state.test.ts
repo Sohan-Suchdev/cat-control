@@ -6,21 +6,26 @@ const random = () => 0.5;
 const step = (state: State, action: Parameters<typeof apply>[1], now = 0) =>
   apply(state, action, now, random).state;
 const running = () =>
-  step(step(EMPTY_STATE, { type: "addSite", site: "youtube.com" }), { type: "start", minutes: 25 });
+  step(step(EMPTY_STATE, { type: "addSites", sites: ["youtube.com"] }), {
+    type: "start",
+    minutes: 25,
+  });
 
 describe("sites", () => {
   it("normalises and de-duplicates what is added", () => {
-    let state = step(EMPTY_STATE, { type: "addSite", site: "https://www.reddit.com/r/all" });
-    state = step(state, { type: "addSite", site: "reddit.com" });
+    let state = step(EMPTY_STATE, { type: "addSites", sites: ["https://www.reddit.com/r/all"] });
+    state = step(state, { type: "addSites", sites: ["reddit.com"] });
     expect(state.sites).toEqual(["reddit.com"]);
   });
 
   it("can be added during a session but not removed", () => {
-    let state = step(running(), { type: "addSite", site: "reddit.com" });
-    state = step(state, { type: "removeSite", site: "youtube.com" });
+    let state = step(running(), { type: "addSites", sites: ["reddit.com"] });
+    state = step(state, { type: "removeSites", sites: ["youtube.com"] });
     expect(state.sites).toEqual(["youtube.com", "reddit.com"]);
     state = step(state, { type: "finish", early: true }, MINUTE);
-    expect(step(state, { type: "removeSite", site: "youtube.com" }).sites).toEqual(["reddit.com"]);
+    expect(step(state, { type: "removeSites", sites: ["youtube.com"] }).sites).toEqual([
+      "reddit.com",
+    ]);
   });
 });
 
@@ -87,6 +92,15 @@ describe("session", () => {
     }
     for (let i = 0; i < 40; i += 4) expect(new Set(played.slice(i, i + 4)).size).toBe(4);
     expect(played.some((move, i) => move === played[i - 1])).toBe(false);
+  });
+});
+
+describe("hints", () => {
+  it("are capped at two a session, however many puzzles are made", () => {
+    let state = running();
+    for (let i = 0; i < 5; i++) state = step(state, { type: "hint" });
+    expect(state.session?.hints).toBe(2);
+    expect(step(EMPTY_STATE, { type: "hint" }).session).toBeNull();
   });
 });
 

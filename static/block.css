@@ -1,150 +1,280 @@
 :root {
-  --ink: #2a1c22;
-  --paper: #ece9e2;
-  --card: #fbfaf7;
-  --line: #cfc8bc;
-  --soft: #6d5f63;
-  --accent: #b9561b;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  min-width: 0;
 }
 html,
 body {
   height: 100%;
-  margin: 0;
   overflow: hidden;
 }
 body {
-  background: var(--paper);
+  background: #130c14;
   color: var(--ink);
   font:
-    16px/1.5 system-ui,
+    16px/1.45 system-ui,
     sans-serif;
 }
-/* While she hunts, the real pointer is hidden everywhere. */
-body.hunted,
-body.hunted * {
-  cursor: none !important;
-}
-#window,
-.strip {
-  width: min(680px, 92vw);
-  margin: clamp(90px, 24vh, 220px) auto 0;
-}
-.strip {
-  position: fixed;
-  margin: 0;
-  transition: transform 1s cubic-bezier(0.5, 0, 0.9, 0.5);
-}
-header {
-  border-bottom: 2px solid var(--line);
-}
-.tabs {
-  height: 40px;
-}
-.tab {
-  display: inline-block;
-  box-sizing: border-box;
-  height: 40px;
-  min-width: 180px;
-  padding: 8px 16px;
-  border-radius: 10px 10px 0 0;
-  background: #fff;
-  font-size: 14px;
-  transform-origin: left bottom;
-  transition: transform 0.45s cubic-bezier(0.4, 0, 0.6, 1);
-}
-.address {
-  padding: 8px 16px;
-  background: #fff;
-  color: var(--soft);
-  font-size: 14px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-main {
-  padding: 24px;
-  border-radius: 0 0 12px 12px;
-  background: var(--card);
-  text-align: center;
-}
-h1 {
-  min-height: 1.3em;
-  margin: 0;
-  font:
-    700 clamp(30px, 6vw, 56px) / 1.3 ui-monospace,
-    Consolas,
-    monospace;
-  overflow-wrap: anywhere;
-}
-h1 span {
-  display: inline-block;
-  white-space: pre;
-  transition:
-    transform 1s cubic-bezier(0.5, -0.4, 0.9, 0.6),
-    opacity 0.4s 0.6s;
-}
-p {
-  margin: 4px 0 20px;
-  color: var(--soft);
-}
-.actions {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  min-height: 40px;
-}
-button {
-  padding: 8px 18px;
-  border: 2px solid var(--ink);
-  border-radius: 6px;
-  background: #fff;
-  color: var(--ink);
-  font: 600 15px system-ui;
-  cursor: pointer;
-}
-button.primary {
-  background: var(--accent);
-  color: #fff;
-}
-button:focus-visible {
-  outline: 3px solid #5aa83e;
-  outline-offset: 2px;
-}
-#layer {
+canvas {
   position: fixed;
   inset: 0;
-  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+/* While she has the pointer, the real one is hidden. */
+.steal,
+.steal * {
+  cursor: none !important;
+}
+button {
+  font:
+    500 17px/1.1 "Pixelify Sans",
+    system-ui;
+  color: var(--ink);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  padding: 10px 14px;
+  min-height: 44px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink);
+}
+button:hover {
+  background: #fff;
+}
+button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+button:focus-visible {
+  outline: 3px solid #2ec4b6;
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button.go {
+  background: var(--coral);
+  color: #fff;
+}
+button.go:hover {
+  background: #c2412b;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+h1,
+h2 {
+  font:
+    700 34px/1.05 "Pixelify Sans",
+    system-ui;
+}
+h2 {
+  font-size: 28px;
+}
+
+/* The hanging sign. */
+#sign {
+  position: fixed;
+  left: 50%;
+  top: 0;
+  width: min(400px, calc(100% - 32px));
+  padding-top: 38px;
+  transform: translate(-50%, -110%);
+  transition: transform 0.55s cubic-bezier(0.3, 1.5, 0.5, 1);
+  visibility: hidden;
+}
+#sign.in {
+  transform: translate(-50%, 0);
+  visibility: visible;
+}
+#sign::before,
+#sign::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  height: 42px;
+  width: 6px;
+  background: #a98455;
+  border-inline: 2px solid var(--dark);
+}
+#sign::before {
+  left: 46px;
+}
+#sign::after {
+  right: 46px;
+}
+#sign > div {
+  background: var(--paper);
+  border: 4px solid var(--dark);
+  box-shadow:
+    inset 0 0 0 6px #b57a4c,
+    0 8px 0 #0003;
+  padding: 24px 26px 26px;
+  text-align: center;
+}
+#line {
+  margin: 8px 0 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Puzzles. */
+#puzzle {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(520px, calc(100% - 24px));
+  max-height: calc(100% - 16px);
+  overflow: auto;
+  background: var(--paper);
+  border: 4px solid var(--dark);
+  box-shadow:
+    inset 0 0 0 6px #b57a4c,
+    0 10px 0 #0004;
+  padding: 22px 26px;
+  text-align: center;
+  display: none;
+}
+#puzzle.in {
+  display: block;
+}
+#puzzle p {
+  margin: 6px auto 0;
+  max-width: 44ch;
+  font-size: 15px;
+}
+#puzzle #puzzle-status {
+  color: #7a5a48;
+  margin-bottom: 14px;
+}
+#board {
+  position: relative;
+  margin: 14px auto 0;
+  width: min(100%, calc(100vh - 300px), 420px);
+  min-width: 250px;
+  aspect-ratio: 1;
+}
+#board button {
+  box-shadow: none;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  transform: none;
+}
+#board button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -6px;
+  z-index: 2;
+}
+
+.naps {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  grid-template-rows: repeat(var(--n), 1fr);
+}
+.naps button {
+  border: 0;
+  background-repeat: no-repeat;
+  background-position: center;
+  outline: 1px solid #2e1d1a30;
+  outline-offset: -1px;
+  image-rendering: pixelated;
+}
+.naps button:hover {
+  filter: brightness(1.08);
+}
+.naps .cat {
+  background-image: var(--cat);
+  background-size: auto 78%;
+}
+.naps .bad {
+  background-color: #c9281c !important;
+}
+.naps .paw::after {
+  content: "";
+  display: block;
+  width: 26%;
+  aspect-ratio: 1;
+  margin: auto;
+  background:
+    radial-gradient(circle at 50% 68%, #2e1d1a 34%, #0000 36%),
+    radial-gradient(circle at 14% 36%, #2e1d1a 15%, #0000 17%),
+    radial-gradient(circle at 50% 14%, #2e1d1a 15%, #0000 17%),
+    radial-gradient(circle at 86% 36%, #2e1d1a 15%, #0000 17%);
+}
+
+.jam {
+  background: linear-gradient(#0000 calc(100% / 3), #f1dcae calc(100% / 3) 50%, #0000 50%), #c99a68;
+  outline: 5px solid var(--dark);
+}
+.jam::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, #8a5a3666 0 1px, #0000 1px calc(100% / 6)),
+    repeating-linear-gradient(#8a5a3666 0 1px, #0000 1px calc(100% / 6));
+}
+/* The way out. */
+.jam::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  top: calc(100% / 3 + 1px);
+  height: calc(100% / 6 - 2px);
+  width: 7px;
+  background: #f1dcae;
+}
+#board.jam button {
+  position: absolute;
+  border: 0;
+  background: none;
+  padding: 3px;
+  touch-action: none;
+  transition:
+    left 0.13s,
+    top 0.13s;
+  cursor: grab;
+}
+#board.jam .drag {
+  transition: none;
+  cursor: grabbing;
+  z-index: 3;
+}
+.jam i {
+  display: block;
+  height: 100%;
+  border: 3px solid var(--ink);
+  background:
+    linear-gradient(90deg, #0000 42%, #efd0a0 42% 58%, #0000 58%),
+    linear-gradient(#e8c391 0 5px, #d2a36c 5px calc(100% - 7px), #94663a calc(100% - 7px));
+}
+.jam .h i {
+  background:
+    linear-gradient(#0000 40%, #efd0a0 40% 60%, #0000 60%),
+    linear-gradient(#e8c391 0 5px, #c08d55 5px calc(100% - 7px), #94663a calc(100% - 7px));
+}
+.jam img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
   pointer-events: none;
 }
-#catch {
-  position: fixed;
-  padding: 0;
-  border: 0;
-  border-radius: 40%;
-  background: transparent;
-  pointer-events: auto;
-}
-.slash {
-  position: fixed;
-  width: 8px;
-  border-radius: 50%;
-  background: var(--paper);
-  box-shadow:
-    -2px 0 #5b4a63,
-    2px 0 #ffe2b8;
-  transform: rotate(9deg) scaleY(0);
-  transform-origin: top;
-  animation: slash 0.18s ease-in forwards;
-}
-@keyframes slash {
-  to {
-    transform: rotate(9deg) scaleY(1);
-  }
-}
+
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  #board.jam button {
     transition: none !important;
-    animation: none !important;
   }
 }

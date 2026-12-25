@@ -2,22 +2,31 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Blocked</title>
+    <link rel="stylesheet" href="fonts.css" />
     <link rel="stylesheet" href="block.css" />
   </head>
   <body>
-    <div id="window">
-      <header>
-        <div class="tabs"><span id="tab" class="tab"></span></div>
-        <div id="address" class="address"></div>
-      </header>
-      <main>
+    <canvas id="room" aria-label="Rory the cat in her room"></canvas>
+    <div id="sign">
+      <div>
         <h1 id="title"></h1>
-        <p id="sub"></p>
-        <div id="actions" class="actions"></div>
-      </main>
+        <p id="line"></p>
+        <div id="actions" class="row"></div>
+      </div>
     </div>
-    <div id="layer"></div>
+    <div id="puzzle">
+      <h2 id="puzzle-title"></h2>
+      <p id="puzzle-rules"></p>
+      <div id="board"></div>
+      <p id="puzzle-status" role="status"></p>
+      <div class="row">
+        <button id="work" class="go">Back to work</button>
+        <button id="hint">Hint</button>
+        <button id="again">New puzzle</button>
+      </div>
+    </div>
     <script src="block.js"></script>
   </body>
 </html>

@@ -1,0 +1,17 @@
+@font-face {
+  font-family: "Pixelify Sans";
+  font-weight: 500;
+  src: url("fonts/pixelify-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Pixelify Sans";
+  font-weight: 700;
+  src: url("fonts/pixelify-700.woff2") format("woff2");
+}
+:root {
+  --ink: #2e1d1a;
+  --paper: #fbf1da;
+  --dark: #5d3724;
+  --coral: #d94f38;
+  --teal: #256f6c;
+}

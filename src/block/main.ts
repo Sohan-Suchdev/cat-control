@@ -1,13 +1,112 @@
 /* One page, three uses: the block itself, giving up early (?quit) and the finish (?done). */
-import { send } from "../shared/messages";
-import { parseState } from "../shared/state";
+import { blockedSite, siteName } from "../shared/blocklist";
+import { arrival, BACK_TO_WORK, DONE } from "../shared/dialogue";
+import { type Arrival, arrive, send } from "../shared/messages";
+import { displayName } from "../shared/packs";
+import { parseState, type State } from "../shared/state";
 import { loadState, watch } from "../shared/storage";
-import { blocked, showOpen, target } from "./blocked";
-import { finished } from "./done";
-import { $ } from "./page";
-import { quit } from "./quit";
-import { createScene } from "./scene";
-import { createStage } from "./stage";
+import { countdown, describeResult } from "../shared/text";
+import { createGrab } from "./moves/grab";
+import { push } from "./moves/push";
+import { shred } from "./moves/shred";
+import { swat } from "./moves/swat";
+import { loadPage } from "./page";
+import { createPuzzles } from "./puzzle/panel";
+import type { Move } from "./script";
+import { createSign } from "./sign";
+import { createStage, type Stage } from "./stage";
+import { closeThisTab, goBack } from "./tab";
+
+const MOVES: Record<"shred" | "swat" | "push", Move> = { shred, swat, push };
+
+/** The address that was blocked, if it is a real web address. */
+function target() {
+  const url = location.hash.slice(1);
+  return /^https?:\/\//i.test(url) ? url : undefined;
+}
+
+const sign = createSign();
+let stage: Stage;
+let grab: ReturnType<typeof createGrab>;
+let ticking: ReturnType<typeof setInterval> | undefined;
+
+function showOpen(line: string) {
+  clearInterval(ticking);
+  const url = target();
+  sign.write(
+    "All yours.",
+    line,
+    url ? ["Open the site", () => location.replace(url)] : ["Back", goBack],
+  );
+  sign.hang();
+}
+
+function finished({ result }: State) {
+  clearInterval(ticking);
+  stage.home();
+  stage.hold();
+  if (!result) {
+    sign.write("Nothing to report.", "Start a session from the toolbar.", [
+      "Close",
+      () => void closeThisTab(),
+    ]);
+    return sign.hang();
+  }
+  sign.write(result.early ? "Session ended early" : "Session complete", describeResult(result), [
+    "Done",
+    () => void closeThisTab(),
+  ]);
+  sign.hang();
+  stage.world.cat.set(result.early ? "grumpy" : "celebrate");
+  stage.world.cat.say(result.early ? DONE.early : DONE.full, 4);
+}
+
+/** The blocked-site sign, with the time left counting down. */
+function closedSign(state: State, site: string, onQuit: () => void) {
+  const left = () =>
+    `Rory has seen to it. ${countdown((state.session?.endsAt ?? 0) - Date.now())} to go.`;
+  sign.write(
+    `${displayName(site, siteName(site))} is closed`,
+    left(),
+    [
+      "Back to work",
+      () => {
+        stage.world.cat.say(BACK_TO_WORK, 2);
+        setTimeout(goBack, 700);
+      },
+    ],
+    ["End early", onQuit],
+  );
+  ticking = setInterval(() => {
+    sign.line(left());
+    // The alarm can be a little late.
+    if (state.session && Date.now() >= state.session.endsAt)
+      void send({ type: "finish", early: false });
+  }, 1000);
+}
+
+/** Plays whatever the background chose for this visit, or goes straight to her room. */
+async function play(visit: Arrival | null) {
+  const { world } = stage;
+  if (visit) world.visits = visit.visits;
+  if (stage.still.matches || !visit) {
+    // With reduced motion there is no theatre, just the closed room.
+    stage.home();
+    sign.hang();
+    if (visit) world.cat.say(arrival(visit.visits), 2.4);
+    return stage.rest();
+  }
+  if (visit.move === "grab") return stage.play(grab.run());
+  if (!visit.snapshot || !visit.bits) {
+    stage.home();
+    sign.hang();
+    world.cat.say(arrival(visit.visits), 2.4);
+    return stage.rest();
+  }
+  const page = await loadPage(visit.snapshot, visit.bits, world.view);
+  world.dark = 1;
+  stage.play(MOVES[visit.move](world, page));
+}
 
 async function main() {
   let state = await loadState();
@@ -16,26 +115,57 @@ async function main() {
     await send({ type: "finish", early: false });
     state = await loadState();
   }
-  const scene = createScene(createStage($("layer")));
   const mode = location.search;
-  if (mode === "?quit") quit(scene, state);
-  else if (mode === "?done") finished(scene, state);
-  else await blocked(scene, state);
+  const url = target();
+  const site = url && blockedSite(url, state.sites);
+  const visit = await arrive();
+  await document.fonts.load("700 22px 'Pixelify Sans'").catch(() => {});
 
+  stage = createStage($canvas(), sign.hang);
+  grab = createGrab(stage.world, () => void send({ type: "caught" }));
+  const puzzles = createPuzzles(stage.world.cat, () => {
+    if (mode === "?quit") return goBack();
+    puzzles.close();
+    sign.hang();
+  });
+  const openPuzzle = (spent: number) => {
+    grab.give();
+    stage.home();
+    stage.rest();
+    sign.lift();
+    puzzles.open(spent);
+  };
+
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && grab.give()) stage.rest();
+  });
   let running = Boolean(state.session);
   watch("state", (value) => {
     const next = parseState(value);
     const ended = running && !next.session;
     running = Boolean(next.session);
+    state = next;
     if (!ended) return;
-    if (mode === "?quit") finished(scene, next);
-    else if (mode !== "?done") {
-      scene.cancel();
-      showOpen(target(), "The session is over.");
-      scene.run((stage) => stage.act("celebrate", Infinity));
-    }
+    grab.give();
+    puzzles.close();
+    if (mode === "?quit" || next.result?.early) return finished(next);
+    stage.home();
+    stage.rest();
+    showOpen("The session is over.");
   });
+
+  if (mode === "?done") return finished(state);
+  if (!state.session || (mode !== "?quit" && !site)) {
+    stage.home();
+    stage.rest();
+    return showOpen("Nothing is blocking this right now.");
+  }
+  if (mode === "?quit") return openPuzzle(state.session.hints);
+  closedSign(state, site!, () => openPuzzle(state.session?.hints ?? 0));
+  await play(visit);
 }
+
+const $canvas = () => document.getElementById("room") as HTMLCanvasElement;
 
 // Web pages can put this one in a frame; do nothing there.
 if (window.top === window) void main();

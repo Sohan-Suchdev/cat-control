@@ -1,7 +1,7 @@
 /* Everything the blocker remembers, and the only ways it can change. */
 import { blockedSite, normaliseSite } from "./blocklist";
 
-export const MOVES = ["swat", "shred", "chase", "push"] as const;
+export const MOVES = ["swat", "shred", "grab", "push"] as const;
 export type Move = (typeof MOVES)[number];
 
 export interface Session {
@@ -10,7 +10,11 @@ export interface Session {
   endsAt: number;
   visits: number;
   caught: number;
+  /** Puzzle hints used, so a new puzzle does not bring them back. */
+  hints: number;
 }
+
+export const MAX_HINTS = 2;
 
 export interface Result {
   minutes: number;
@@ -30,13 +34,14 @@ export interface State {
 }
 
 export type Action =
-  | { type: "addSite"; site: string }
-  | { type: "removeSite"; site: string }
+  | { type: "addSites"; sites: string[] }
+  | { type: "removeSites"; sites: string[] }
   | { type: "start"; minutes: number }
   | { type: "finish"; early: boolean }
   /* `counts` is false for a reload, or a tab that was already open. */
   | { type: "visit"; url: string; counts: boolean }
-  | { type: "caught" };
+  | { type: "caught" }
+  | { type: "hint" };
 
 export interface Visit {
   move: Move;
@@ -69,18 +74,22 @@ export function apply(
 ): { state: State; visit?: Visit } {
   const { session } = state;
   switch (action.type) {
-    case "addSite": {
-      const site = normaliseSite(action.site);
-      if (!site || state.sites.includes(site)) return { state };
-      return { state: { ...state, sites: [...state.sites, site] } };
+    case "addSites": {
+      const added = action.sites.map(normaliseSite).filter((s): s is string => Boolean(s));
+      const sites = [...new Set([...state.sites, ...added])];
+      return sites.length === state.sites.length ? { state } : { state: { ...state, sites } };
     }
-    case "removeSite":
+    case "removeSites": {
+      // Nothing comes off the list while a session is running.
       if (session) return { state };
-      return { state: { ...state, sites: state.sites.filter((s) => s !== action.site) } };
+      const sites = state.sites.filter((s) => !action.sites.includes(s));
+      return { state: { ...state, sites } };
+    }
     case "start": {
       const { minutes } = action;
       if (session || !(minutes > 0 && minutes <= 24 * 60)) return { state };
-      const started = { startedAt: now, endsAt: now + minutes * 60_000, visits: 0, caught: 0 };
+      const endsAt = now + minutes * 60_000;
+      const started = { startedAt: now, endsAt, visits: 0, caught: 0, hints: 0 };
       return { state: { ...state, session: started, result: null } };
     }
     case "finish": {
@@ -103,6 +112,9 @@ export function apply(
     case "caught":
       if (!session) return { state };
       return { state: { ...state, session: { ...session, caught: session.caught + 1 } } };
+    case "hint":
+      if (!session || session.hints >= MAX_HINTS) return { state };
+      return { state: { ...state, session: { ...session, hints: session.hints + 1 } } };
   }
 }
 
@@ -119,7 +131,7 @@ export function parseState(value: unknown): State {
   if (!Array.isArray(v.sites)) return EMPTY_STATE;
   return {
     sites: v.sites.filter((s) => typeof s === "string"),
-    session: isSession(v.session) ? v.session : null,
+    session: isSession(v.session) ? { ...v.session, hints: Number(v.session.hints) || 0 } : null,
     result: v.result ?? null,
     bag: Array.isArray(v.bag) ? v.bag.filter((m) => MOVES.includes(m)) : [],
     lastMove: v.lastMove ?? null,

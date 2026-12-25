@@ -50,7 +50,7 @@ function render() {
         const remove = document.createElement("button");
         remove.textContent = "×";
         remove.setAttribute("aria-label", `Remove ${site}`);
-        remove.onclick = () => void send({ type: "removeSite", site });
+        remove.onclick = () => void send({ type: "removeSites", sites: [site] });
         item.append(remove);
       }
       return item;
@@ -96,7 +96,7 @@ $<HTMLFormElement>("add").onsubmit = (event) => {
     $("hint").textContent = "That does not look like a site.";
     return;
   }
-  void send({ type: "addSite", site: input.value });
+  void send({ type: "addSites", sites: [input.value] });
   input.value = "";
 };
 

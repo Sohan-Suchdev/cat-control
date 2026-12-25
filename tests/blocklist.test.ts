@@ -7,11 +7,12 @@ describe("normaliseSite", () => {
     ["  https://www.YouTube.com/watch?v=1 ", "youtube.com"],
     ["news.ycombinator.com/", "news.ycombinator.com"],
     ["localhost:3000", "localhost"],
+    ["example", "example.com"],
   ])("reads %s as %s", (input, expected) => {
     expect(normaliseSite(input)).toBe(expected);
   });
 
-  it.each(["", "youtube", "not a site", "chrome://extensions", "file:///tmp/x"])(
+  it.each(["", "not a site", "192.168.0.1", "site.c", "chrome://extensions", "file:///tmp/x"])(
     "rejects %j",
     (input) => expect(normaliseSite(input)).toBeUndefined(),
   );

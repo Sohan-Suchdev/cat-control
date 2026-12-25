@@ -1,9 +1,11 @@
 /* The one place the state is changed. It may be shut down at any time, so nothing lives in memory. */
+import type { Request } from "../shared/messages";
 import { type Action, apply, type State, type Visit } from "../shared/state";
 import { loadState, saveState } from "../shared/storage";
-import { redirectIfBlocked, redirectOpenTabs, setRules } from "./blocking";
+import { collect, forget, intercept } from "./visit";
 
 const ALARM = "session-end";
+const WEB = { url: ["http://*/*", "https://*/*"] };
 
 /* Changes are queued so two tabs cannot overwrite each other's. */
 let queue: Promise<unknown> = Promise.resolve();
@@ -13,11 +15,20 @@ function enqueue<T>(task: () => Promise<T>): Promise<T> {
   return next;
 }
 
-/** Brings the rules and the alarm into line with the state. */
-async function sync(state: State) {
-  await setRules(state.session ? state.sites : []);
-  if (state.session) await chrome.alarms.create(ALARM, { when: state.session.endsAt });
+/** Keeps the alarm in line with the state. */
+async function sync({ session }: State) {
+  if (session) await chrome.alarms.create(ALARM, { when: session.endsAt });
   else await chrome.alarms.clear(ALARM);
+}
+
+/** Deals with a tab that may be on a blocked site. `counts` is false for one already open. */
+const check = (tabId: number, counts: boolean) =>
+  intercept(tabId, (url) => enqueue(() => dispatch({ type: "visit", url, counts })));
+
+/** Sends away every tab already sitting on a blocked site. */
+async function sweep() {
+  for (const tab of await chrome.tabs.query(WEB))
+    if (tab.id !== undefined) void check(tab.id, false);
 }
 
 async function dispatch(action: Action): Promise<Visit | undefined> {
@@ -25,12 +36,11 @@ async function dispatch(action: Action): Promise<Visit | undefined> {
   const { state, visit } = apply(before, action, Date.now());
   if (state === before) return visit;
 
-  // Visits and catches change the score, never what is blocked.
-  const rulesChange = action.type !== "visit" && action.type !== "caught";
-  // Rules first: by the time pages hear the session is over, its sites must load.
+  // Visits, catches and hints change the score, never what is blocked.
+  const rulesChange = !["visit", "caught", "hint"].includes(action.type);
   if (rulesChange) await sync(state);
   await saveState(state);
-  if (rulesChange && state.session) await redirectOpenTabs(state.sites);
+  if (rulesChange && state.session) void sweep();
   // Time ran out, whoever noticed it first: show the finish screen.
   if (action.type === "finish" && !action.early)
     await chrome.tabs.create({ url: chrome.runtime.getURL("block.html?done") });
@@ -43,11 +53,12 @@ const endIfDue = () => dispatch({ type: "finish", early: false });
 async function reconcile() {
   await endIfDue();
   await sync(await loadState());
+  void sweep();
 }
 
 /** Chrome only adds her to pages loaded from now on, so put her on those already open. */
 async function addToOpenTabs() {
-  for (const tab of await chrome.tabs.query({ url: ["http://*/*", "https://*/*"] }))
+  for (const tab of await chrome.tabs.query(WEB))
     if (tab.id !== undefined)
       // Some pages, such as the extension store, refuse scripts.
       void chrome.scripting
@@ -55,10 +66,14 @@ async function addToOpenTabs() {
         .catch(() => {});
 }
 
-chrome.runtime.onMessage.addListener((action: Action, sender, respond) => {
+chrome.runtime.onMessage.addListener((request: Request, sender, respond) => {
   // Only our own pages may change things, never a script running in a web page.
   if (!sender.url?.startsWith(chrome.runtime.getURL(""))) return false;
-  void enqueue(() => dispatch(action)).then(respond);
+  if (request.type === "arrive") {
+    const tabId = sender.tab?.id;
+    if (tabId === undefined) return false;
+    void collect(tabId).then(respond);
+  } else void enqueue(() => dispatch(request)).then(respond);
   return true;
 });
 
@@ -72,9 +87,6 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 
 chrome.tabs.onUpdated.addListener((tabId, { url }) => {
-  if (!url) return;
-  void loadState().then((state) => {
-    if (state.session && Date.now() < state.session.endsAt)
-      redirectIfBlocked(tabId, url, state.sites);
-  });
+  if (url?.startsWith("http")) void check(tabId, true);
 });
+chrome.tabs.onRemoved.addListener(forget);

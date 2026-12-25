@@ -3,7 +3,7 @@
   "name": "cat-control",
   "version": "0.1.0",
   "description": "A pixel cat in the corner of your browser, and a focus timer she enforces.",
-  "permissions": ["storage", "scripting", "alarms", "declarativeNetRequestWithHostAccess"],
+  "permissions": ["storage", "scripting", "alarms"],
   "content_scripts": [
     {
       "matches": ["http://*/*", "https://*/*"],
@@ -17,7 +17,7 @@
     "48": "icons/48.png",
     "128": "icons/128.png"
   },
-  "host_permissions": ["http://*/*", "https://*/*"],
+  "host_permissions": ["<all_urls>"],
   "action": {
     "default_popup": "popup.html",
     "default_title": "cat-control"

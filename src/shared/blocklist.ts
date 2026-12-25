@@ -9,12 +9,15 @@ const hostOf = (url: string) => {
   return undefined;
 };
 
-/** Turns whatever was typed into a bare domain, or undefined if it is not one. */
+const DOMAIN = /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z]$/;
+
+/** Turns whatever was typed into a bare domain, or undefined if it is not one.
+    "https://www.Example.com/page" and "example" both become "example.com". */
 export function normaliseSite(input: string): string | undefined {
-  const text = input.trim();
+  let text = input.trim().toLowerCase();
+  if (/^[a-z0-9-]+$/.test(text) && text !== "localhost") text += ".com";
   const host = hostOf(text.includes("://") ? text : `https://${text}`)?.replace(/^www\./, "");
-  if (!host || !/^[a-z0-9.-]+$/.test(host)) return undefined;
-  return host.includes(".") || host === "localhost" ? host : undefined;
+  return host && (host === "localhost" || DOMAIN.test(host)) ? host : undefined;
 }
 
 export function blockedSite(url: string, sites: string[]): string | undefined {
