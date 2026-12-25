@@ -41,6 +41,14 @@ describe("session", () => {
     expect(step(EMPTY_STATE, { type: "start", minutes: NaN }).session).toBeNull();
   });
 
+  it("lasts from one minute to twelve hours", () => {
+    const lasting = (minutes: number) => step(EMPTY_STATE, { type: "start", minutes }).session;
+    expect(lasting(1)?.endsAt).toBe(MINUTE);
+    expect(lasting(720)?.endsAt).toBe(720 * MINUTE);
+    expect(lasting(0.5)).toBeNull();
+    expect(lasting(721)).toBeNull();
+  });
+
   it("only finishes by itself once time is up", () => {
     expect(step(running(), { type: "finish", early: false }, MINUTE).session).not.toBeNull();
     const done = step(running(), { type: "finish", early: false }, 99 * MINUTE);
@@ -96,7 +104,7 @@ describe("session", () => {
 });
 
 describe("hints", () => {
-  it("are capped at two a session, however many puzzles are made", () => {
+  it("are capped at one a session, however many puzzles are made", () => {
     let state = running();
     for (let i = 0; i < 5; i++) state = step(state, { type: "hint" });
     expect(state.session?.hints).toBe(1);

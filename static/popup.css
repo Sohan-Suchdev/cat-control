@@ -34,6 +34,50 @@ h3 {
 [hidden] {
   display: none !important;
 }
+.clock {
+  position: relative;
+  width: 170px;
+  margin: 0 auto;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+/* Plain digits: the pixel font's 5 reads as an S. */
+#time {
+  flex: none;
+  width: 116px;
+  padding: 2px 0;
+  border: 2px solid transparent;
+  background: none;
+  font:
+    700 28px ui-monospace,
+    Consolas,
+    monospace;
+  text-align: center;
+  pointer-events: auto;
+}
+#time:not(:read-only):hover {
+  border-bottom-color: #7a5a48;
+}
+#time:read-only {
+  pointer-events: none;
+}
+#time.long {
+  font-size: 22px;
+}
+#unit {
+  color: #7a5a48;
+  font-size: 13px;
+}
+#badtime {
+  color: #a32a18;
+}
 #dial {
   width: 170px;
   height: 170px;
@@ -58,19 +102,6 @@ h3 {
   fill: #fff;
   stroke: var(--ink);
   stroke-width: 3;
-}
-#dial text {
-  fill: var(--ink);
-  /* Plain digits: the pixel font's 5 reads as an S. */
-  font:
-    700 30px ui-monospace,
-    Consolas,
-    monospace;
-  text-anchor: middle;
-}
-#dial #unit {
-  fill: #7a5a48;
-  font-size: 13px;
 }
 button {
   font:

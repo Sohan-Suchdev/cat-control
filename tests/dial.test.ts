@@ -18,4 +18,10 @@ describe("dial", () => {
     expect(stepMinutes(MIN_MINUTES, -1)).toBe(MIN_MINUTES);
     expect(stepMinutes(MAX_MINUTES, 1)).toBe(MAX_MINUTES);
   });
+
+  it("takes over cleanly from a typed length past its end", () => {
+    expect(minutesAt(1, 0, 600)).toBe(30);
+    expect(stepMinutes(600, 1)).toBe(600);
+    expect(stepMinutes(600, -1)).toBe(MAX_MINUTES);
+  });
 });

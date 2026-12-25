@@ -8,19 +8,30 @@
   </head>
   <body>
     <main>
-      <svg
-        id="dial"
-        viewBox="0 0 170 170"
-        role="slider"
-        tabindex="0"
-        aria-label="Session length in minutes"
-      >
-        <circle class="track" cx="85" cy="85" r="70" />
-        <circle id="arc" cx="85" cy="85" r="70" pathLength="100" />
-        <circle id="handle" cx="85" cy="15" r="9" />
-        <text id="time" x="85" y="88"></text>
-        <text id="unit" x="85" y="110"></text>
-      </svg>
+      <div class="clock">
+        <svg
+          id="dial"
+          viewBox="0 0 170 170"
+          role="slider"
+          tabindex="0"
+          aria-label="Session length in minutes"
+        >
+          <circle class="track" cx="85" cy="85" r="70" />
+          <circle id="arc" cx="85" cy="85" r="70" pathLength="100" />
+          <circle id="handle" cx="85" cy="15" r="9" />
+        </svg>
+        <div class="face">
+          <input
+            id="time"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Session length, such as 90, 1h 30m or 1:30"
+          />
+          <span id="unit"></span>
+        </div>
+      </div>
+      <p id="badtime" role="status"></p>
       <button id="start" class="go wide">Start</button>
       <button id="stop" class="wide" hidden>End session early</button>
       <p id="result" hidden></p>

@@ -1,5 +1,6 @@
 /* Everything the blocker remembers, and the only ways it can change. */
 import { blockedSite, normaliseSite } from "./blocklist";
+import { isSessionLength } from "./duration";
 
 export const MOVES = ["swat", "shred", "grab", "push"] as const;
 export type Move = (typeof MOVES)[number];
@@ -87,7 +88,7 @@ export function apply(
     }
     case "start": {
       const { minutes } = action;
-      if (session || !(minutes > 0 && minutes <= 24 * 60)) return { state };
+      if (session || !isSessionLength(minutes)) return { state };
       const endsAt = now + minutes * 60_000;
       const started = { startedAt: now, endsAt, visits: 0, caught: 0, hints: 0 };
       return { state: { ...state, session: started, result: null } };
