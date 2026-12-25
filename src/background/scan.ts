@@ -9,7 +9,9 @@ export async function scanPage(max: number): Promise<Bits> {
   const letters: Letter[] = [];
   const blocks: Bit[] = [];
   // Rory is not part of the page, and must not be in its picture.
-  document.querySelectorAll("cat-control-pet").forEach((pet) => pet.remove());
+  document
+    .querySelectorAll<HTMLElement>("cat-control-pet")
+    .forEach((pet) => pet.style.setProperty("visibility", "hidden", "important"));
 
   const onScreen = (r: DOMRect) =>
     r.width > 1 && r.height > 1 && r.bottom > 0 && r.right > 0 && r.top < height && r.left < width;
@@ -69,6 +71,17 @@ export async function scanPage(max: number): Promise<Bits> {
     while (letters.length < max && walker.nextNode()) readText(walker.currentNode as Text);
   }
   // Two frames, so the screen has caught up with her leaving before the picture is taken.
-  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  // A tab that has been hidden draws no frames, so do not wait for them for ever.
+  await new Promise((done) => {
+    requestAnimationFrame(() => requestAnimationFrame(done));
+    setTimeout(done, 100);
+  });
   return { letters, blocks, width, height };
+}
+
+/** Brings her back, in case the page is not blocked after all. Also copied into the page. */
+export function showPet() {
+  document
+    .querySelectorAll<HTMLElement>("cat-control-pet")
+    .forEach((pet) => pet.style.removeProperty("visibility"));
 }

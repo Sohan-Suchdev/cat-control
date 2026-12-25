@@ -1,7 +1,7 @@
 /* Rory on the block page's canvas: where she is, how big, and what she is saying. */
 import { createActor, type Facing } from "../pet/actor";
 import { createSprite } from "../pet/sprite";
-import { type AnimName, draw, type Frame, GROUND, WIDTH, HEIGHT } from "../rory";
+import { type AnimName, draw, type Frame, GROUND, poseAt, WIDTH, HEIGHT } from "../rory";
 import { clamp } from "../rory/math";
 
 export function createCat() {
@@ -17,6 +17,8 @@ export function createCat() {
     size: 3,
     visible: false,
     onPillow: false,
+    /** With reduced motion she changes pose but does not animate. */
+    still: false,
     /** Afterimages left by a leap. */
     ghosts: [] as { x: number; y: number; left: number }[],
 
@@ -66,7 +68,7 @@ export function createCat() {
 
     draw(c: CanvasRenderingContext2D) {
       if (!cat.visible) return;
-      frame = draw(actor.pose());
+      frame = draw(cat.still ? poseAt(actor.anim, 0) : actor.pose());
       sprite.draw(frame, actor.face);
       const k = cat.size;
       const paint = (x: number, y: number) =>

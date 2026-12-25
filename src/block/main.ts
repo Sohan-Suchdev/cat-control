@@ -11,7 +11,7 @@ import { push } from "./moves/push";
 import { shred } from "./moves/shred";
 import { swat } from "./moves/swat";
 import { loadPage } from "./page";
-import { createPuzzles } from "./puzzle/panel";
+import { createPuzzles, GLOAT_MS } from "./puzzle/panel";
 import type { Move } from "./script";
 import { createSign } from "./sign";
 import { createStage, type Stage } from "./stage";
@@ -97,13 +97,16 @@ async function play(visit: Arrival | null) {
     return stage.rest();
   }
   if (visit.move === "grab") return stage.play(grab.run());
-  if (!visit.snapshot || !visit.bits) {
+  const page =
+    visit.snapshot && visit.bits
+      ? await loadPage(visit.snapshot, visit.bits, world.view).catch(() => undefined)
+      : undefined;
+  if (!page) {
     stage.home();
     sign.hang();
     world.cat.say(arrival(visit.visits), 2.4);
     return stage.rest();
   }
-  const page = await loadPage(visit.snapshot, visit.bits, world.view);
   world.dark = 1;
   stage.play(MOVES[visit.move](world, page));
 }
@@ -147,8 +150,17 @@ async function main() {
     state = next;
     if (!ended) return;
     grab.give();
+    if (mode === "?quit" || next.result?.early) {
+      // A solved board stays up for a moment first.
+      return void setTimeout(
+        () => {
+          puzzles.close();
+          finished(next);
+        },
+        puzzles.solved ? GLOAT_MS : 0,
+      );
+    }
     puzzles.close();
-    if (mode === "?quit" || next.result?.early) return finished(next);
     stage.home();
     stage.rest();
     showOpen("The session is over.");

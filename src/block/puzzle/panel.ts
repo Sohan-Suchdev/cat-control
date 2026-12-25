@@ -2,6 +2,7 @@
 import { choose, SOLVED } from "../../shared/dialogue";
 import { send } from "../../shared/messages";
 import { MAX_HINTS } from "../../shared/state";
+import { loadState } from "../../shared/storage";
 import { countdown } from "../../shared/text";
 import type { Cat } from "../cat";
 import { $ } from "../sign";
@@ -9,8 +10,8 @@ import type { Puzzle } from "./board";
 import { jam } from "./jam";
 import { naps } from "./naps";
 
-/** How long the solved board stays up before the session ends. */
-const GLOAT_MS = 3500;
+/** How long the solved board stays up before the finish screen. */
+export const GLOAT_MS = 3500;
 
 export function createPuzzles(cat: Cat, back: () => void) {
   const panel = $("puzzle");
@@ -35,7 +36,8 @@ export function createPuzzles(cat: Cat, back: () => void) {
     showHints();
     cat.set("beg");
     cat.say(SOLVED, 4);
-    setTimeout(() => void send({ type: "finish", early: true }), GLOAT_MS);
+    // At once, so leaving the page now still ends the session.
+    void send({ type: "finish", early: true });
   }
 
   function fresh() {
@@ -54,11 +56,18 @@ export function createPuzzles(cat: Cat, back: () => void) {
 
   $("again").onclick = fresh;
   $("work").onclick = back;
-  hintButton.onclick = () => {
-    if (used >= MAX_HINTS || !puzzle.hint()) return;
-    used++;
-    void send({ type: "hint" });
+  let asking = false;
+  hintButton.onclick = async () => {
+    if (asking) return;
+    asking = true;
+    // Another tab may have spent some since this one opened.
+    used = (await loadState()).session?.hints ?? used;
+    if (used < MAX_HINTS && puzzle.hint()) {
+      used++;
+      await send({ type: "hint" });
+    }
     showHints();
+    asking = false;
   };
 
   return {
@@ -69,5 +78,8 @@ export function createPuzzles(cat: Cat, back: () => void) {
       panel.classList.add("in");
     },
     close: () => panel.classList.remove("in"),
+    get solved() {
+      return solved;
+    },
   };
 }

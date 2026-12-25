@@ -44,6 +44,7 @@ export function createStage(element: HTMLCanvasElement, sign: () => void) {
     time += dt;
     const from = cat.x;
     if (script?.next(dt).done) rest();
+    cat.still = still.matches;
     cat.step(dt, from);
     fx.step(dt);
 

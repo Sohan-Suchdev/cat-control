@@ -23,7 +23,7 @@ async function sync({ session }: State) {
 
 /** Deals with a tab that may be on a blocked site. `counts` is false for one already open. */
 const check = (tabId: number, counts: boolean) =>
-  intercept(tabId, (url) => enqueue(() => dispatch({ type: "visit", url, counts })));
+  intercept(tabId, counts, (url) => enqueue(() => dispatch({ type: "visit", url, counts })));
 
 /** Sends away every tab already sitting on a blocked site. */
 async function sweep() {
