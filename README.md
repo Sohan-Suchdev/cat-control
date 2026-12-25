@@ -7,14 +7,20 @@ web page, and during a focus session she takes your blocked sites personally.
 
 - **Keeps you company.** Sits, grooms, dozes off. Drag her anywhere and resize her with the small
   square that appears on hover. She stays put across tabs.
-- **Guards your session.** Pick a length on the dial in the toolbar popup, tap the usual
-  suspects or type your own, press Start. Sites can be added during a session but not removed.
+- **Guards your session.** Turn the dial in the toolbar popup, or type a length in the middle of
+  it (`90`, `1h 30m`, `1:30`, `2.5h`; from a minute to twelve hours). Tap the usual suspects or
+  type your own, press Start. Sites can be added during a session but not removed.
 - **Deals with visits.** A blocked site shows for about a second, muted, then she claws the page to
   ribbons, swats every letter off it or shoves it over the edge, and you are left in her room. Or
   she skips all that and steals your cursor (Esc always gets it back).
 - **Slaps search boxes.** Type a blocked site's name into one and she will remove it.
 - **Makes quitting awkward.** The only way to end early is to solve a puzzle, Cat naps or Box jam,
   new every time, with one hint.
+- **Has a room in your new tab.** She naps, washes and strolls about under a clock, with a search
+  box that uses your browser's own search engine, and a button to start a session.
+- **Comes in seven coats.** Tortoiseshell, ginger, grey, black, tuxedo, calico or siamese. She is
+  Rory in all of them.
+- **Keeps the lights how you like.** Auto, Light or Dark; in the dark her room turns to evening.
 
 ## Build and load
 
@@ -26,16 +32,17 @@ npm run build     # or: npm run watch
 npm run check     # types, lint, formatting, tests
 ```
 
-In Chrome or Edge, open `chrome://extensions`, turn on Developer mode, choose **Load unpacked**
+In Chrome or Edge (version 123 or newer), open `chrome://extensions`, turn on Developer mode, choose **Load unpacked**
 and pick `dist/`. Reload any tabs that were already open.
 
 ## Permissions
 
 | Permission             | Why                                                                 |
 | ---------------------- | ------------------------------------------------------------------- |
-| `storage`              | Her position, the site list and the session                         |
+| `storage`              | Her position and coat, the theme, the site list and the session     |
 | `scripting`            | Adding her to open tabs, and reading where a blocked page's text is |
 | `alarms`               | Ending a session on time                                            |
+| `search`               | Handing the new tab search to your default search engine            |
 | Access to all websites | Drawing her on pages, noticing blocked visits and picturing them    |
 
 Access has to be `<all_urls>`: Chrome only lets an extension take a picture of the visible tab with
@@ -55,13 +62,15 @@ src/content/     the corner cat and the search box slap
 src/background/  session state, and what happens to a blocked tab
 src/popup/       dial and block list
 src/block/       her room, the four moves, the puzzle boards and the finish screen
+src/newtab/      the new tab page
 src/puzzles/     the two puzzle generators
 src/shared/      state, blocklist, everything she says, position and storage
 ```
 
 ## Limits
 
-- She cannot reach the browser's own address bar, new tab page or built-in pages.
+- She cannot reach the browser's own address bar or built-in pages. The new tab page is replaced
+  with her room, and the browser may ask you to confirm that.
 - The blocked site does load for a moment, so it can see the visit.
 - A tab opened in the background, or left before the second is up, goes to her room with no show.
 - With reduced motion switched on there is no show, only her room.
