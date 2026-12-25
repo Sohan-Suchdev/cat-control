@@ -3,7 +3,7 @@
    It never reads what has been typed. */
 import type { Bit, Bits, Letter } from "../shared/messages";
 
-export function scanPage(max: number): Bits {
+export async function scanPage(max: number): Promise<Bits> {
   const width = innerWidth;
   const height = innerHeight;
   const letters: Letter[] = [];
@@ -68,5 +68,7 @@ export function scanPage(max: number): Bits {
     const walker = document.createTreeWalker(from, NodeFilter.SHOW_TEXT);
     while (letters.length < max && walker.nextNode()) readText(walker.currentNode as Text);
   }
+  // Two frames, so the screen has caught up with her leaving before the picture is taken.
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   return { letters, blocks, width, height };
 }
