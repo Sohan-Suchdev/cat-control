@@ -27,7 +27,9 @@ export function isSearchField({ tag, type, role, name, hints, autocomplete }: Fi
 export function findMention(value: string, sites: string[]) {
   for (const site of sites) {
     const name = siteName(site);
-    const words = (name.length >= 3 ? [site, name] : [site]).map((w) => w.replace(/\./g, "\\."));
+    // The bare name only stands for the whole site: blocking mail.google.com is not blocking google.
+    const short = name.length >= 3 && site.startsWith(`${name}.`);
+    const words = (short ? [site, name] : [site]).map((w) => w.replace(/\./g, "\\."));
     const found = new RegExp(`(?<![\\w-])(${words.join("|")})(?![\\w-])`, "i").exec(value);
     if (found) return { site, start: found.index, end: found.index + found[0].length };
   }
@@ -36,12 +38,16 @@ export function findMention(value: string, sites: string[]) {
 
 export function traitsOf(element: HTMLElement): FieldTraits {
   const attribute = (name: string) => element.getAttribute(name) ?? "";
+  const labels =
+    element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
+      ? [...(element.labels ?? [])].map((label) => label.textContent)
+      : [];
   return {
     tag: element.tagName.toLowerCase(),
     type: element instanceof HTMLInputElement ? element.type : attribute("type"),
     role: attribute("role"),
     name: attribute("name"),
-    hints: ["id", "placeholder", "aria-label", "title"].map(attribute).join(" "),
+    hints: [...["id", "placeholder", "aria-label", "title"].map(attribute), ...labels].join(" "),
     autocomplete: attribute("autocomplete"),
   };
 }

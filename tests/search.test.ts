@@ -52,3 +52,10 @@ describe("findMention", () => {
       expect(findMention(value, sites)).toBeUndefined();
   });
 });
+
+describe("findMention with a blocked subdomain", () => {
+  it("leaves the parent's name alone", () => {
+    expect(findMention("google maps", ["mail.google.com"])).toBeUndefined();
+    expect(findMention("open mail.google.com", ["mail.google.com"])?.site).toBe("mail.google.com");
+  });
+});

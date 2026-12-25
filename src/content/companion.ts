@@ -124,7 +124,8 @@ export function createCompanion(initial: Placement) {
       pointer.y >= position.y &&
       pointer.y <= position.y + HEIGHT * scale;
     // The mouse is usually somewhere else entirely: cost the page nothing then.
-    if (!inBox && !hovered && !drag && sprite.canvas.style.pointerEvents === "none") return;
+    const idle = !hovered && !drag && grip.style.display === "none";
+    if (!inBox && idle && sprite.canvas.style.pointerEvents === "none") return;
     const touching = Boolean(pointer && sprite.opaqueAt(pointer.x, pointer.y));
     hovered = touching || (hovered && inBox);
     sprite.canvas.style.pointerEvents = touching || drag?.kind === "move" ? "auto" : "none";
@@ -198,7 +199,10 @@ export function createCompanion(initial: Placement) {
   const unwatchSearches = watchSearches((field, site, slap) => {
     if (drag || pounce) return;
     const box = field.getBoundingClientRect();
-    const say = () => bubble.say(LINES[Math.floor(Math.random() * LINES.length)], 2.4);
+    const say = () => {
+      bubble.say(LINES[Math.floor(Math.random() * LINES.length)], 2.4);
+      layout(); // a still cat would not otherwise move the bubble to her
+    };
     wake();
     if (still.matches) {
       slap();

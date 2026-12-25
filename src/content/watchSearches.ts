@@ -13,6 +13,7 @@ function cut(field: Field, start: number, end: number) {
   const prototype = Object.getPrototypeOf(field) as Field;
   const value = field.value.slice(0, start) + field.value.slice(end);
   Object.getOwnPropertyDescriptor(prototype, "value")!.set!.call(field, value);
+  field.setSelectionRange(start, start);
   field.dispatchEvent(new Event("input", { bubbles: true }));
 }
 

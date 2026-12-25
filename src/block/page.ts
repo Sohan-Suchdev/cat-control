@@ -9,7 +9,9 @@ export function say(title: string, sub: string) {
 
 /** Replaces the buttons under the text. The first is the primary one. */
 export function choices(...options: [label: string, run: () => void][]) {
-  $("actions").replaceChildren(
+  const actions = $("actions");
+  const hadFocus = actions.contains(document.activeElement);
+  actions.replaceChildren(
     ...options.map(([label, run], i) => {
       const button = document.createElement("button");
       button.textContent = label;
@@ -18,6 +20,8 @@ export function choices(...options: [label: string, run: () => void][]) {
       return button;
     }),
   );
+  // Keeps the keyboard where it was, on the safe choice, without grabbing it from elsewhere.
+  if (hadFocus) actions.querySelector("button")?.focus();
 }
 
 /** Leaves the block page: back to what came before, or a fresh tab. */
