@@ -12,7 +12,7 @@ const CROSS = ["again?!", "you NEVER learn.", "right. that does it."];
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 /** The address that was blocked, if it is a real web address. */
-const target = () => {
+export const target = () => {
   const url = location.hash.slice(1);
   return /^https?:\/\//i.test(url) ? url : undefined;
 };
@@ -32,7 +32,9 @@ export async function blocked(scene: Scene, state: State) {
   $("tab").textContent = site;
   say(site, "is blocked. You said you were working.");
   choices(["Back to work", goBack]);
-  const visit = await send({ type: "visit", url });
+  const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  const counts = location.search !== "?tab" && entry?.type !== "reload";
+  const visit = await send({ type: "visit", url, counts });
   if (!visit) return showOpen(url, "The session is over.");
 
   scene.run(async (stage, signal) => {

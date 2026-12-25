@@ -23,22 +23,21 @@ async function sync(state: State) {
 async function dispatch(action: Action): Promise<Visit | undefined> {
   const before = await loadState();
   const { state, visit } = apply(before, action, Date.now());
-  if (state !== before) {
-    // Rules first: by the time pages hear the session is over, its sites must load.
-    await sync(state);
-    await saveState(state);
-    if (state.session && action.type !== "visit" && action.type !== "caught")
-      await redirectOpenTabs(state.sites);
-  }
+  if (state === before) return visit;
+
+  // Visits and catches change the score, never what is blocked.
+  const rulesChange = action.type !== "visit" && action.type !== "caught";
+  // Rules first: by the time pages hear the session is over, its sites must load.
+  if (rulesChange) await sync(state);
+  await saveState(state);
+  if (rulesChange && state.session) await redirectOpenTabs(state.sites);
+  // Time ran out, whoever noticed it first: show the finish screen.
+  if (action.type === "finish" && !action.early)
+    await chrome.tabs.create({ url: chrome.runtime.getURL("block.html?done") });
   return visit;
 }
 
-async function endIfDue() {
-  const before = await loadState();
-  await dispatch({ type: "finish", early: false });
-  if (before.session && !(await loadState()).session)
-    await chrome.tabs.create({ url: chrome.runtime.getURL("block.html?done") });
-}
+const endIfDue = () => dispatch({ type: "finish", early: false });
 
 /** After a restart or update: finish what ran out, restore what did not. */
 async function reconcile() {

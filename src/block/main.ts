@@ -2,7 +2,7 @@
 import { send } from "../shared/messages";
 import { parseState } from "../shared/state";
 import { loadState, watch } from "../shared/storage";
-import { blocked, showOpen } from "./blocked";
+import { blocked, showOpen, target } from "./blocked";
 import { finished } from "./done";
 import { $ } from "./page";
 import { quit } from "./quit";
@@ -31,8 +31,7 @@ async function main() {
     if (mode === "?quit") finished(scene, next);
     else if (mode !== "?done") {
       scene.cancel();
-      const url = location.hash.slice(1);
-      showOpen(/^https?:\/\//i.test(url) ? url : undefined, "The session is over.");
+      showOpen(target(), "The session is over.");
       scene.run((stage) => stage.act("celebrate", Infinity));
     }
   });

@@ -34,7 +34,8 @@ export type Action =
   | { type: "removeSite"; site: string }
   | { type: "start"; minutes: number }
   | { type: "finish"; early: boolean }
-  | { type: "visit"; url: string }
+  /* `counts` is false for a reload, or a tab that was already open. */
+  | { type: "visit"; url: string; counts: boolean }
   | { type: "caught" };
 
 export interface Visit {
@@ -93,7 +94,7 @@ export function apply(
       const site = blockedSite(action.url, state.sites);
       if (!site || !session || now >= session.endsAt) return { state };
       const { move, bag } = drawMove(state.bag, state.lastMove, random);
-      const visits = session.visits + 1;
+      const visits = session.visits + (action.counts ? 1 : 0);
       return {
         state: { ...state, bag, lastMove: move, session: { ...session, visits } },
         visit: { move, site, visits },

@@ -2,7 +2,7 @@
 import { createActor, type Motion } from "../pet/actor";
 import { createBubble } from "../pet/bubble";
 import { createSprite } from "../pet/sprite";
-import { ANIMS, type AnimName, draw, type Frame, GROUND, HEIGHT, WIDTH } from "../rory";
+import { ANIMS, type AnimName, draw, type Frame, GROUND, HEIGHT, poseAt, WIDTH } from "../rory";
 import { snapScale } from "../shared/position";
 import type { World } from "./chase";
 
@@ -16,7 +16,11 @@ export interface Point {
   y: number;
 }
 
+/** Poses she holds for a long time; a dozen frames a second is plenty. */
+const RESTING: AnimName[] = ["idle", "look", "grumpy", "beg", "sleep"];
+
 export function createStage(layer: HTMLElement) {
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
   const sprite = createSprite();
   const bubble = createBubble();
   const actor = createActor("idle", 1);
@@ -39,6 +43,15 @@ export function createStage(layer: HTMLElement) {
   /** Set while something else moves her, such as the chase. */
   let driven = false;
   let last = performance.now();
+  let drawnAt = 0;
+  let floor = world().floor;
+
+  addEventListener("resize", () => {
+    const next = world();
+    position.x = Math.min(position.x, next.width - 30 * scale);
+    position.y = position.y === floor ? next.floor : Math.min(position.y, next.floor);
+    floor = next.floor;
+  });
 
   /** Screen position of a point in the current frame. */
   const toScreen = (x: number, y: number): Point => ({
@@ -55,8 +68,13 @@ export function createStage(layer: HTMLElement) {
       running = undefined;
     }
     if (!driven) actor.advance(dt, typeof motion === "object" ? motion : {});
-    frame = draw(actor.pose());
-    sprite.draw(frame, actor.face);
+    const resting = !driven && !actor.turning && RESTING.includes(actor.anim);
+    if (!resting || time - drawnAt > 80) {
+      drawnAt = time;
+      // With reduced motion she holds each pose instead of animating it.
+      frame = draw(still.matches ? poseAt(actor.anim, 0) : actor.pose());
+      sprite.draw(frame, actor.face);
+    }
     sprite.canvas.style.left = `${position.x - (WIDTH / 2) * scale}px`;
     sprite.canvas.style.top = `${position.y - GROUND * scale}px`;
     bubble.place(position.x, position.y - (GROUND - HEIGHT * 0.25) * scale);
@@ -104,6 +122,10 @@ export function createStage(layer: HTMLElement) {
 
   /** Gets her there: on foot along the same level, otherwise in one leap. */
   async function go(target: Point, speed = 220 * scale) {
+    if (still.matches) {
+      Object.assign(position, target);
+      return;
+    }
     if (Math.abs(target.y - position.y) > 8) return jump(target);
     if (Math.abs(target.x - position.x) < 2) return;
     actor.look(target.x - position.x);

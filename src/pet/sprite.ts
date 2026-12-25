@@ -35,10 +35,10 @@ export function createSprite() {
       canvas.style.height = `${HEIGHT * scale}px`;
     },
 
-    /** Skips the upload when nothing changed, so a still cat costs next to nothing. */
+    /** Returns false, having done nothing, if the picture has not changed. */
     draw(frame: Frame, face: Facing) {
       const flip = face === -1;
-      if (flip === mirrored && frame.pixels.every((colour, i) => colour === drawn[i])) return;
+      if (flip === mirrored && frame.pixels.every((colour, i) => colour === drawn[i])) return false;
       drawn = frame.pixels;
       mirrored = flip;
       image.data.fill(0);
@@ -49,6 +49,7 @@ export function createSprite() {
         image.data.set([...rgb(colour), 255], target);
       });
       context.putImageData(image, 0, 0);
+      return true;
     },
 
     /** Whether one of her own pixels is under this screen position. */

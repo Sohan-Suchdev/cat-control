@@ -44,7 +44,12 @@ describe("session", () => {
   });
 
   it("counts visits to blocked sites and caught cursors", () => {
-    const visit = apply(running(), { type: "visit", url: "https://m.youtube.com/" }, 1, random);
+    const visit = apply(
+      running(),
+      { type: "visit", url: "https://m.youtube.com/", counts: true },
+      1,
+      random,
+    );
     expect(visit.visit).toMatchObject({ visits: 1, site: "youtube.com" });
     expect(MOVES).toContain(visit.visit?.move);
     const state = step(visit.state, { type: "caught" });
@@ -52,10 +57,16 @@ describe("session", () => {
     expect(done.result).toEqual({ minutes: 10, visits: 1, caught: 1, early: true });
   });
 
+  it("plays a move for a reload without counting it", () => {
+    const action = { type: "visit", url: "https://youtube.com/", counts: false } as const;
+    const result = apply(running(), action, 1, random);
+    expect(result.visit).toMatchObject({ visits: 0 });
+  });
+
   it("ignores visits to other sites or outside a session", () => {
-    const action = { type: "visit", url: "https://example.com/" } as const;
+    const action = { type: "visit", url: "https://example.com/", counts: true } as const;
     expect(apply(running(), action, 1, random).visit).toBeUndefined();
-    const late = { type: "visit", url: "https://youtube.com/" } as const;
+    const late = { type: "visit", url: "https://youtube.com/", counts: true } as const;
     expect(apply(running(), late, 26 * MINUTE, random).visit).toBeUndefined();
   });
 
@@ -65,7 +76,12 @@ describe("session", () => {
     let seed = 0.1;
     for (let i = 0; i < 40; i++) {
       seed = (seed * 9301 + 0.49297) % 1;
-      const result = apply(state, { type: "visit", url: "https://youtube.com" }, 1, () => seed);
+      const result = apply(
+        state,
+        { type: "visit", url: "https://youtube.com", counts: true },
+        1,
+        () => seed,
+      );
       state = result.state;
       played.push(result.visit!.move);
     }

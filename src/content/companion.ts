@@ -117,13 +117,15 @@ export function createCompanion(initial: Placement) {
 
   /** Only her own pixels may take the mouse; everything else stays the page's. */
   function hitTest() {
-    const touching = Boolean(pointer && sprite.opaqueAt(pointer.x, pointer.y));
     const inBox =
       pointer !== undefined &&
       pointer.x >= position.x &&
       pointer.x <= position.x + WIDTH * scale &&
       pointer.y >= position.y &&
       pointer.y <= position.y + HEIGHT * scale;
+    // The mouse is usually somewhere else entirely: cost the page nothing then.
+    if (!inBox && !hovered && !drag && sprite.canvas.style.pointerEvents === "none") return;
+    const touching = Boolean(pointer && sprite.opaqueAt(pointer.x, pointer.y));
     hovered = touching || (hovered && inBox);
     sprite.canvas.style.pointerEvents = touching || drag?.kind === "move" ? "auto" : "none";
     grip.style.display = hovered || drag?.kind === "resize" ? "block" : "none";
@@ -147,9 +149,11 @@ export function createCompanion(initial: Placement) {
 
     // With reduced motion she changes pose but does not animate.
     actor.advance(still.matches ? 1 : dt);
-    sprite.draw(draw(still.matches ? poseAt(actor.anim, 0) : actor.pose()), actor.face);
-    layout();
-    hitTest();
+    const frame = draw(still.matches ? poseAt(actor.anim, 0) : actor.pose());
+    if (sprite.draw(frame, actor.face) || drag || pounce || line) {
+      layout();
+      hitTest();
+    }
 
     const quick =
       drag || pounce || actor.turning || actor.anim === "land" || actor.anim === "stretch";
