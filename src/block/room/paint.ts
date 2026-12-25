@@ -101,7 +101,7 @@ export function paintRoom(view: View, night = false, hour = new Date().getHours(
     fish = cabinet(camera);
     // The cat tree stands at the left edge, the plant between it and the cabinet.
     catTree(camera, Math.min(58, pillowX(view) - 100));
-    plant(camera, c, width * 0.198);
+    plant(camera, c, width * 0.212);
   }
   lamp(camera, view);
   pillow(camera, view);

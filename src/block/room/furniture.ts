@@ -1,6 +1,6 @@
 /* The things standing on her floor. */
 import { pillowX, type View } from "../view";
-import { plantArt } from "./art";
+import { plantArt } from "./plant";
 import type { Camera } from "./camera";
 import { type Context, disc, dot, type Ramp, RAMP, speckle } from "./pixels";
 

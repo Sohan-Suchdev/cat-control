@@ -1,5 +1,5 @@
-/* The things on the wall and the pot plant, each painted as its own cut-out. */
-import { draw, poseAt, WIDTH } from "../../rory";
+/* The things on the wall, each painted as its own cut-out. */
+import { drawBust } from "../../rory/bust";
 import { blob, type Context, cutout, disc, dot, type Ramp, RAMP, slab, speckle } from "./pixels";
 
 const DAY_SKY = ["#5fb1d6", "#7cc4e0", "#9ed7e8", "#c6e9ec"];
@@ -113,10 +113,9 @@ export const portraitArt = () =>
         const near = Math.hypot(i - 19, j - 14) + ((i + j) & 1) * 3 < 17;
         dot(c, teal[near ? 3 : 2], 5 + i, 4 + j);
       }
-    draw(poseAt("idle", 0.1)).pixels.forEach((colour, i) => {
-      const x = (i % WIDTH) - 30;
-      const y = Math.floor(i / WIDTH) - 14;
-      if (colour && x >= 0 && x < 38 && y >= 0 && y < 37) dot(c, colour, 5 + x, 4 + y);
+    const bust = drawBust();
+    bust.pixels.forEach((colour, i) => {
+      if (colour) dot(c, colour, 5 + (i % bust.width), 4 + Math.floor(i / bust.width));
     });
     for (const [x, y] of [
       [0, 0],
@@ -125,64 +124,4 @@ export const portraitArt = () =>
       [43, 41],
     ])
       blob(c, x + 2, y + 2, 3, 3, gold, 0.5);
-  });
-
-function leaf(c: Context, x: number, y: number, rx: number, ry: number, angle: number) {
-  const { leaf: green } = RAMP;
-  c.save();
-  c.translate(x, y);
-  for (let t = -1; t <= 1; t += 0.045) {
-    const half = Math.sqrt(1 - t * t) * ry;
-    for (let u = -half; u <= half; u++) {
-      const tone = Math.abs(u) < 0.7 ? 4 : u < 0 ? 3 : u < half * 0.5 ? 2 : 1;
-      dot(
-        c,
-        green[tone],
-        Math.cos(angle) * t * rx - Math.sin(angle) * u,
-        Math.sin(angle) * t * rx + Math.cos(angle) * u,
-      );
-    }
-  }
-  c.restore();
-}
-
-export const plantArt = () =>
-  cutout(70, 92, (c) => {
-    const { leaf: green, cream, teal } = RAMP;
-    c.translate(6, 0);
-    for (const [x, y] of [
-      [12, 34],
-      [24, 14],
-      [44, 24],
-      [50, 46],
-      [8, 54],
-      [31, 40],
-    ])
-      for (let t = 0; t < 1; t += 0.02)
-        dot(c, green[1], 29 + (x - 29) * t, 72 + (y - 72) * t - Math.sin(t * 3) * 4, 2, 1);
-    for (const [x, y, rx, ry, angle] of [
-      [10, 53, 11, 6, 0.45],
-      [49, 45, 11, 6, -0.5],
-      [13, 31, 13, 7, 0.75],
-      [45, 22, 13, 7, -0.85],
-      [26, 14, 14, 7, 1.4],
-      [32, 42, 12, 7, -1.1],
-      [20, 48, 10, 5, 0.95],
-    ])
-      leaf(c, x, y, rx, ry, angle);
-    for (let j = 0; j < 21; j++) {
-      const w = 15 - j * 0.2;
-      for (let i = -w; i < w; i++) {
-        const t = (i + w) / (2 * w);
-        dot(c, cream[t < 0.1 ? 2 : t < 0.4 ? 4 : t < 0.65 ? 3 : t < 0.85 ? 2 : 1], 29 + i, 71 + j);
-      }
-    }
-    dot(c, cream[3], 12, 68, 34, 5);
-    dot(c, cream[4], 12, 68, 34, 1);
-    dot(c, cream[1], 12, 72, 34, 1);
-    dot(c, "#4a2a1b", 15, 67, 28, 1);
-    for (let i = 16; i < 42; i += 6) {
-      dot(c, teal[2], i, 79, 3, 3);
-      dot(c, teal[2], i + 3, 82, 3, 3);
-    }
   });
