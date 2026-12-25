@@ -9,9 +9,11 @@ import {
   fromScreen,
   parsePlacement,
   type Placement,
+  viewportOf,
   snapScale,
   toScreen,
 } from "../shared/position";
+import { choose, PICKED_UP, SEARCH_SLAP } from "../shared/dialogue";
 import { siteName } from "../shared/blocklist";
 import { savePlacement, watch } from "../shared/storage";
 import { HIT_AT, planPounce } from "./pounce";
@@ -20,18 +22,13 @@ import { watchSearches } from "./watchSearches";
 const GRIP = 12;
 /** Frames a second: full rate only while something is moving fast. */
 const RATE = { fast: 30, idle: 12, asleep: 6 };
-/** What she says after slapping a blocked name out of a search box. */
-const LINES = ["nope.", "not on my watch.", "I saw that."];
 
 type Drag =
   | { kind: "move"; dx: number; dy: number }
   | { kind: "resize"; x: number; y: number; scale: number };
 
 const now = () => performance.now() / 1000;
-const viewport = () => ({
-  width: document.documentElement.clientWidth,
-  height: document.documentElement.clientHeight,
-});
+const viewport = () => viewportOf(document);
 
 export function createCompanion(initial: Placement) {
   let placement = initial;
@@ -200,7 +197,7 @@ export function createCompanion(initial: Placement) {
     if (drag || pounce) return;
     const box = field.getBoundingClientRect();
     const say = () => {
-      bubble.say(LINES[Math.floor(Math.random() * LINES.length)], 2.4);
+      bubble.say(choose(SEARCH_SLAP), 2.4);
       layout(); // a still cat would not otherwise move the bubble to her
     };
     wake();
@@ -276,7 +273,7 @@ export function createCompanion(initial: Placement) {
   }
 
   startDrag(sprite.canvas, (event) => {
-    bubble.say("mrrp", 1.2);
+    bubble.say(PICKED_UP, 1.2);
     sprite.canvas.style.cursor = "grabbing";
     return { kind: "move", dx: event.clientX - position.x, dy: event.clientY - position.y };
   });

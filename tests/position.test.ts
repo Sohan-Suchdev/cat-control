@@ -5,6 +5,7 @@ import {
   parsePlacement,
   snapScale,
   toScreen,
+  viewportOf,
 } from "../src/shared/position";
 
 const view = { width: 1000, height: 800 };
@@ -37,5 +38,20 @@ describe("snapScale", () => {
     expect(snapScale(2, 1.25) * 1.25).toBe(3);
     expect(snapScale(2, 1)).toBe(2);
     expect(snapScale(0.1, 1)).toBe(1);
+  });
+});
+
+describe("viewportOf", () => {
+  const root = { clientWidth: 800, clientHeight: 5000 };
+  const body = { clientWidth: 800, clientHeight: 600 };
+
+  it("measures the window from the root element on modern pages", () => {
+    const page = { compatMode: "CSS1Compat", documentElement: body, body: root };
+    expect(viewportOf(page)).toEqual({ width: 800, height: 600 });
+  });
+
+  it("uses the body on old-style pages, where the root is as tall as the content", () => {
+    const page = { compatMode: "BackCompat", documentElement: root, body };
+    expect(viewportOf(page)).toEqual({ width: 800, height: 600 });
   });
 });

@@ -20,6 +20,21 @@ export const MIN_SCALE = 1;
 export const MAX_SCALE = 5;
 export const DEFAULT_PLACEMENT: Placement = { corner: "br", dx: 8, dy: 0, scale: 2 };
 
+interface Size {
+  clientWidth: number;
+  clientHeight: number;
+}
+
+/** The visible window without its scrollbars. Pages with no doctype report it on the body. */
+export function viewportOf(page: {
+  compatMode: string;
+  documentElement: Size;
+  body: Size | null;
+}): Viewport {
+  const box = page.compatMode === "BackCompat" && page.body ? page.body : page.documentElement;
+  return { width: box.clientWidth, height: box.clientHeight };
+}
+
 const within = (v: number, max: number) => Math.max(0, Math.min(v, max));
 
 export function toScreen(p: Placement, view: Viewport, scale = p.scale) {

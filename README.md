@@ -33,6 +33,7 @@ and pick `dist/`. Reload any tabs that were already open.
 | Permission                             | Why                                                    |
 | -------------------------------------- | ------------------------------------------------------ |
 | `storage`                              | Her position, the site list and the session            |
+| `scripting`                            | Adding her to tabs already open when you install       |
 | `alarms`                               | Ending a session on time                               |
 | `declarativeNetRequestWithHostAccess`  | Redirecting blocked sites before they load             |
 | Access to all `http` and `https` sites | Drawing her on pages and blocking whichever you choose |

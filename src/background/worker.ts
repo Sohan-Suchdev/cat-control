@@ -45,6 +45,16 @@ async function reconcile() {
   await sync(await loadState());
 }
 
+/** Chrome only adds her to pages loaded from now on, so put her on those already open. */
+async function addToOpenTabs() {
+  for (const tab of await chrome.tabs.query({ url: ["http://*/*", "https://*/*"] }))
+    if (tab.id !== undefined)
+      // Some pages, such as the extension store, refuse scripts.
+      void chrome.scripting
+        .executeScript({ target: { tabId: tab.id }, files: ["content.js"] })
+        .catch(() => {});
+}
+
 chrome.runtime.onMessage.addListener((action: Action, sender, respond) => {
   // Only our own pages may change things, never a script running in a web page.
   if (!sender.url?.startsWith(chrome.runtime.getURL(""))) return false;
@@ -56,7 +66,10 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === ALARM) void enqueue(endIfDue);
 });
 chrome.runtime.onStartup.addListener(() => void enqueue(reconcile));
-chrome.runtime.onInstalled.addListener(() => void enqueue(reconcile));
+chrome.runtime.onInstalled.addListener(() => {
+  void enqueue(reconcile);
+  void addToOpenTabs();
+});
 
 chrome.tabs.onUpdated.addListener((tabId, { url }) => {
   if (!url) return;

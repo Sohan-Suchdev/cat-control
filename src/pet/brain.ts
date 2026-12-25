@@ -1,4 +1,5 @@
 /* What an unbothered Rory decides to do. Times are in seconds. */
+import { CORNER } from "../shared/dialogue";
 import { ANIMS } from "../rory";
 
 export type Mood = "idle" | "look" | "groom" | "sleep" | "stretch";
@@ -8,8 +9,6 @@ export const SLEEP_AFTER = 180;
 export const QUIET_BEFORE_LINE = 60;
 export const LINE_GAP = 420;
 const FIDGET_EVERY = 6;
-
-const LINES = ["you still there?", "psst.", "I am sitting very nicely.", "is that a crumb?"];
 
 export function createBrain(start: number, random: Random = Math.random) {
   let mood: Mood = "idle";
@@ -42,7 +41,7 @@ export function createBrain(start: number, random: Random = Math.random) {
 
       if (mood !== "sleep" && quiet >= QUIET_BEFORE_LINE && now - lastLine >= LINE_GAP) {
         lastLine = now;
-        return { mood, line: LINES[Math.floor(random() * LINES.length)] };
+        return { mood, line: CORNER[Math.floor(random() * CORNER.length)] };
       }
       return { mood };
     },
