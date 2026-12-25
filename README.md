@@ -50,10 +50,10 @@ deleted straight after. Everything is stored on your computer and nothing is sen
 
 ## Art
 
-I\x27m an independent coder with realistically zero art skills, so the art in this project was made
+I'm an independent coder with realistically zero art skills, so the art in this project was made
 with AI. I know it would be better to use other means, but this is a small project and a proof of
-concept for myself, so this is what I\x27m using for now. If people end up really liking it, I\x27d be
-very open to replacing it with work from actual artists. If that\x27s you, open an issue.
+concept for myself, so this is what I'm using for now. If people end up really liking it, I'd be
+very open to replacing it with work from actual artists. If that's you, open an issue.
 
 ## Credits
 
