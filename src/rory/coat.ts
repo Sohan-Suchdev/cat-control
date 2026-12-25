@@ -1,30 +1,37 @@
-/* Rory's colours and markings. Patches are defined in body-part coordinates,
+/* What a coat is, and the tortoiseshell one. Patches are defined in body-part coordinates,
    so they never flicker as she moves. */
 import { oval } from "./math";
 
+/** Five colour slots: blk and brn cover the body, org and gin are markings, crm is muzzle,
+    chest and paws. pnk is ears and nose leather. */
+export type Material = "blk" | "brn" | "org" | "crm" | "gin" | "pnk";
+
 /** [shadow, base, light, outline] */
-type Shades = readonly [string, string, string, string];
-
-export const COLOURS = {
-  blk: ["#231815", "#38271f", "#50392d", "#120b0a"],
-  brn: ["#422d22", "#634533", "#805d46", "#1c110d"],
-  org: ["#77502f", "#a06f49", "#c08f64", "#34200f"],
-  crm: ["#a07b5b", "#c9a380", "#e6cba9", "#4e3524"],
-  gin: ["#8a4a20", "#c46f30", "#e0954f", "#43210f"],
-  pnk: ["#9c5a58", "#cf8580", "#e8aaa2", "#4e2a26"],
-} satisfies Record<string, Shades>;
-
-export type Material = keyof typeof COLOURS;
+export type Shades = readonly [string, string, string, string];
 
 /** `s` runs along a part (tail end or chest is 1), `v` across it (back -1, belly 1). */
 export type Pattern = (s: number, v: number) => Material;
+
+export interface Coat {
+  /** Left and right. */
+  ears: readonly [Material, Material];
+  body: Pattern;
+  neck: Pattern;
+  /** Unlike the other patterns this takes head coordinates in pixels. */
+  head: (x: number, y: number) => Material;
+  tail: Pattern;
+  frontNear: Pattern;
+  frontFar: Pattern;
+  hindNear: Pattern;
+  hindFar: Pattern;
+}
 
 const noise = (i: number, j: number) => {
   const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
   return s - Math.floor(s);
 };
 
-export const body: Pattern = (s, v) => {
+const body: Pattern = (s, v) => {
   const a = Math.floor(s * 13);
   const b = Math.floor(v * 3.5);
   const n = noise(a, b);
@@ -47,10 +54,9 @@ export const body: Pattern = (s, v) => {
   return noise(a + 31, b + 7) < 0.07 ? "brn" : "blk";
 };
 
-export const neck: Pattern = (_s, v) => (v > 0.25 ? "crm" : v < -0.45 ? "blk" : "brn");
+const neck: Pattern = (_s, v) => (v > 0.25 ? "crm" : v < -0.45 ? "blk" : "brn");
 
-/** Unlike the other patterns this takes head coordinates in pixels. */
-export const head = (x: number, y: number): Material => {
+const head = (x: number, y: number): Material => {
   if (oval(x, y, 1, 6.1, 4.9, 3)) return "crm";
   if (oval(x, y, 1.4, -4.4, 1.1, 2.4) || oval(x, y, 8.6, 5, 1.7, 1.5)) return "gin";
   if (oval(x, y, 1.2, -5.2, 1.5, 3.8)) return "org";
@@ -60,7 +66,7 @@ export const head = (x: number, y: number): Material => {
   return "blk";
 };
 
-export const tail: Pattern = (s, v) =>
+const tail: Pattern = (s, v) =>
   s > 0.4 && s < 0.5 && v < 0.1
     ? "gin"
     : s > 0.94
@@ -69,7 +75,19 @@ export const tail: Pattern = (s, v) =>
         ? "brn"
         : "blk";
 
-export const frontNear: Pattern = (s) => (s > 0.84 ? "crm" : s > 0.52 && s < 0.64 ? "gin" : "brn");
-export const frontFar: Pattern = (s) => (s > 0.84 ? "org" : "blk");
-export const hindNear: Pattern = (s, v) => (s > 0.88 ? "crm" : s < 0.3 && v < 0 ? "brn" : "blk");
-export const hindFar: Pattern = (s) => (s > 0.88 ? "crm" : "brn");
+const frontNear: Pattern = (s) => (s > 0.84 ? "crm" : s > 0.52 && s < 0.64 ? "gin" : "brn");
+const frontFar: Pattern = (s) => (s > 0.84 ? "org" : "blk");
+const hindNear: Pattern = (s, v) => (s > 0.88 ? "crm" : s < 0.3 && v < 0 ? "brn" : "blk");
+const hindFar: Pattern = (s) => (s > 0.88 ? "crm" : "brn");
+
+export const patches: Coat = {
+  ears: ["blk", "brn"],
+  body,
+  neck,
+  head,
+  tail,
+  frontNear,
+  frontFar,
+  hindNear,
+  hindFar,
+};

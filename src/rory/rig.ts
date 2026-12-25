@@ -1,5 +1,6 @@
 /* Turns a pose into a frame by painting her parts back to front. */
-import * as coat from "./coat";
+import { wearing } from "./cats";
+import type { Pattern } from "./coat";
 import { drawEffect } from "./effects";
 import { drawHead } from "./face";
 import { clamp, mix, type Point } from "./math";
@@ -9,6 +10,7 @@ import { chain, curve, reach } from "./shapes";
 
 export function draw(p: Pose): Frame {
   const f = createFrame();
+  const { coat } = wearing();
   const { hip, chest, fat } = p;
   const mid: Point = [(hip[0] + chest[0]) / 2, (hip[1] + chest[1]) / 2 + p.arch];
   const sit = p.sit > 0.5;
@@ -19,7 +21,7 @@ export function draw(p: Pose): Frame {
   const shoulder: Point = [chest[0] + 1, chest[1] + 2];
   const haunch: Point = [hip[0] - 1, hip[1] + 1];
 
-  const front = (paw: Point, pattern: coat.Pattern, dim: boolean, onTop = false): Point => {
+  const front = (paw: Point, pattern: Pattern, dim: boolean, onTop = false): Point => {
     const bone = 6.6 * p.reach;
     const [elbow, end] = reach(shoulder, [paw[0], Math.min(paw[1], 61) - 1.6], bone, bone, 1);
     const leg = chain(
@@ -36,7 +38,7 @@ export function draw(p: Pose): Frame {
     return end;
   };
 
-  const hind = (paw: Point, pattern: coat.Pattern, dim: boolean) => {
+  const hind = (paw: Point, pattern: Pattern, dim: boolean) => {
     const y = Math.min(paw[1], 61) - 1.7;
     if (sit) {
       const folded = chain(

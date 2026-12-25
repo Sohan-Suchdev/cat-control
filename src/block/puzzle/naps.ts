@@ -36,7 +36,6 @@ export const naps: Make = ({ board, status, say, won }) => {
   const puzzle = makeNaps(SIZE);
   const { n } = puzzle;
   const marks: Mark[] = Array<Mark>(n * n).fill("empty");
-  const faces = heads();
   let done = false;
   board.className = "naps";
   board.style.setProperty("--n", String(n));
@@ -44,10 +43,16 @@ export const naps: Make = ({ board, status, say, won }) => {
   const squares = puzzle.blankets.map((blanket, i) => {
     const button = document.createElement("button");
     button.style.backgroundColor = CLOTH[blanket];
-    button.style.setProperty("--cat", `url(${faces[blanket % faces.length]})`);
     button.style.boxShadow = edges(puzzle, i);
     return button;
   });
+
+  function recoat() {
+    const faces = heads();
+    squares.forEach((button, i) =>
+      button.style.setProperty("--cat", `url(${faces[puzzle.blankets[i] % faces.length]})`),
+    );
+  }
 
   function show() {
     const bad = clashes(puzzle, marks);
@@ -81,6 +86,7 @@ export const naps: Make = ({ board, status, say, won }) => {
       squares[i + step]?.focus();
     };
   });
+  recoat();
   board.replaceChildren(...squares);
   status("Click once for a paw (no cat here), twice for a cat.");
   show();
@@ -88,6 +94,7 @@ export const naps: Make = ({ board, status, say, won }) => {
   return {
     title: "Cat naps",
     rules: RULES.naps,
+    recoat,
     hint() {
       const step = done ? undefined : hintFor(puzzle, marks);
       if (!step) return false;

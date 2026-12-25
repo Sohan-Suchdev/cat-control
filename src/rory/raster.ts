@@ -1,5 +1,6 @@
 /* A tiny software rasteriser: body parts are painted onto one frame and outlined. */
-import { COLOURS, type Material } from "./coat";
+import { wearing } from "./cats";
+import type { Material } from "./coat";
 import type { Point } from "./math";
 
 export const WIDTH = 88;
@@ -76,6 +77,7 @@ export function paint(f: Frame, shape: Shape, dim = false) {
   const at = (x: number, y: number) => (y - y0 + 1) * w + x - x0 + 1;
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) hit[at(x, y)] = shape.sample(x, y);
 
+  const { colours } = wearing();
   const put: [number, string, Material][] = [];
   for (let y = y0; y <= y1; y++)
     for (let x = x0; x <= x1; x++) {
@@ -84,7 +86,7 @@ export function paint(f: Frame, shape: Shape, dim = false) {
       if (!s) continue;
       const light = -s.ny * 0.85 + s.nx * 0.3;
       const i = y * WIDTH + x;
-      let colour: string = COLOURS[s.mat][light > 0.5 ? 2 : light < -0.42 ? 0 : 1];
+      let colour: string = colours[s.mat][light > 0.5 ? 2 : light < -0.42 ? 0 : 1];
       if (dim) colour = darken(colour);
       // Outline only where the edge of this part crosses something already painted.
       const overlaps =
@@ -92,7 +94,7 @@ export function paint(f: Frame, shape: Shape, dim = false) {
         (!hit[k + 1] && x < WIDTH - 1 && f.pixels[i + 1]) ||
         (!hit[k - w] && y > 0 && f.pixels[i - WIDTH]) ||
         (!hit[k + w] && y < HEIGHT - 1 && f.pixels[i + WIDTH]);
-      if (s.line !== false && overlaps) colour = COLOURS[s.mat][3];
+      if (s.line !== false && overlaps) colour = colours[s.mat][3];
       put.push([i, colour, s.mat]);
     }
   for (const [i, colour, mat] of put) {
@@ -114,7 +116,7 @@ export function outline(f: Frame) {
         (x < WIDTH - 1 && m[i + 1]) ||
         (x > 0 && m[i - 1]) ||
         (y > 0 && m[i - WIDTH]);
-      if (beside) add.push([i, COLOURS[beside][3]]);
+      if (beside) add.push([i, wearing().colours[beside][3]]);
     }
   for (const [i, colour] of add) f.pixels[i] = colour;
 }

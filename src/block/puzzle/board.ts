@@ -13,6 +13,8 @@ export interface Puzzle {
   rules: string;
   /** Does one step for the player. Returns false if there was nothing to do. */
   hint(): boolean;
+  /** Redraws its cats after a different one is picked. */
+  recoat(): void;
 }
 
 export type Make = (table: Table) => Puzzle;

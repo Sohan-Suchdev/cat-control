@@ -1,5 +1,5 @@
 /* Head, ears, eyes and mouth. */
-import { COLOURS, head as headPattern } from "./coat";
+import { wearing } from "./cats";
 import { clamp, mix, type Point } from "./math";
 import { paint, setPixel, type Frame } from "./raster";
 import type { Eyes, Pose } from "./pose";
@@ -17,15 +17,11 @@ const EYES: Record<Exclude<Eyes, "angry"> | "angryL" | "angryR", EyeArt> = {
   angryR: [".....", "...kk", ".kkkg", "kkeWg", "GeeeG", ".GGG."],
 };
 
-/** Eye art letters; `l` (the lid line) takes a fur colour instead. */
-const INK: Record<string, string> = {
-  k: "#0d0807",
-  e: "#150e10",
-  g: "#a5e667",
-  G: "#5fae44",
-  W: "#ffffff",
-  w: "#b9d9c0",
-};
+/** Eye art letters in the chosen cat's colours; `l` (the lid line) takes a fur colour instead. */
+export function ink(): Record<string, string> {
+  const [g, G, w] = wearing().eyes;
+  return { k: "#0d0807", e: "#150e10", W: "#ffffff", g, G, w };
+}
 
 type Triangle = [Point, Point, Point];
 
@@ -54,6 +50,8 @@ const inner = (t: Triangle): Triangle => {
 };
 
 export function drawHead(f: Frame, p: Pose) {
+  const { coat, colours } = wearing();
+  const inks = ink();
   const [hx, hy] = p.head;
   const c = Math.cos(p.rot);
   const s = Math.sin(p.rot);
@@ -84,9 +82,10 @@ export function drawHead(f: Frame, p: Pose) {
       const u = X * c + Y * s;
       const v = -X * s + Y * c;
       const skull = Math.abs(u / (11.6 + v * 0.1)) ** 2.05 + Math.abs(v / 9.2) ** 2.05;
-      if (skull <= 1) return { mat: headPattern(u, v), nx: u / 14, ny: v / 10.5 };
-      if (inLeft(u, v)) return { mat: inLeftPink(u, v) ? "pnk" : "blk", nx: -0.2, ny: -0.1 };
-      if (inRight(u, v)) return { mat: inRightPink(u, v) ? "pnk" : "brn", nx: 0.2, ny: -0.1 };
+      if (skull <= 1) return { mat: coat.head(u, v), nx: u / 14, ny: v / 10.5 };
+      if (inLeft(u, v)) return { mat: inLeftPink(u, v) ? "pnk" : coat.ears[0], nx: -0.2, ny: -0.1 };
+      if (inRight(u, v))
+        return { mat: inRightPink(u, v) ? "pnk" : coat.ears[1], nx: 0.2, ny: -0.1 };
       return null;
     },
   });
@@ -97,7 +96,7 @@ export function drawHead(f: Frame, p: Pose) {
     art.forEach((row, j) =>
       [...row].forEach((letter, i) => {
         if (letter === ".") return;
-        const colour = letter === "l" ? COLOURS.crm[1] : INK[letter];
+        const colour = letter === "l" ? colours.crm[1] : inks[letter];
         setPixel(f, X + i - 2, Y + j - 3 - extraRows, colour, "blk");
       }),
     );
@@ -136,7 +135,7 @@ export function drawHead(f: Frame, p: Pose) {
       [-1, down ? 2 : 1],
       [2, down ? 2 : 1],
     ];
-    for (const [a, b] of mouth) setPixel(f, nx + a, ny + b, COLOURS.crm[3], "crm");
+    for (const [a, b] of mouth) setPixel(f, nx + a, ny + b, colours.crm[3], "crm");
   }
   f.anchor = { x: nx + 2, y: ny + 2 };
 }

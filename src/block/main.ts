@@ -1,4 +1,5 @@
 /* One page, three uses: the block itself, giving up early (?quit) and the finish (?done). */
+import { followCat } from "../pet/follow";
 import { blockedSite, siteName } from "../shared/blocklist";
 import { arrival, BACK_TO_WORK, DONE } from "../shared/dialogue";
 import { type Arrival, arrive, send } from "../shared/messages";
@@ -124,6 +125,8 @@ async function main() {
   const visit = await arrive();
   await document.fonts.load("700 22px 'Pixelify Sans'").catch(() => {});
 
+  let recoat = () => {};
+  await followCat(() => recoat());
   stage = createStage($canvas(), sign.hang);
   grab = createGrab(stage.world, () => void send({ type: "caught" }));
   const puzzles = createPuzzles(stage.world.cat, () => {
@@ -131,6 +134,10 @@ async function main() {
     puzzles.close();
     sign.hang();
   });
+  recoat = () => {
+    stage.repaint();
+    puzzles.recoat();
+  };
   const openPuzzle = (spent: number) => {
     grab.give();
     stage.home();

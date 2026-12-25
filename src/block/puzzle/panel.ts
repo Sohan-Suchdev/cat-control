@@ -78,6 +78,7 @@ export function createPuzzles(cat: Cat, back: () => void) {
       panel.classList.add("in");
     },
     close: () => panel.classList.remove("in"),
+    recoat: () => puzzle?.recoat(),
     get solved() {
       return solved;
     },

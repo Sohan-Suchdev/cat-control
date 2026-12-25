@@ -15,6 +15,10 @@ export const jam: Make = ({ board, status, say, won }) => {
   board.className = "jam";
   const tell = () => status(`Moves: ${moves}. It can be done in ${best}.`);
 
+  const rory = Object.assign(new Image(), { alt: "" });
+  const recoat = () => void (rory.src = sitter());
+  recoat();
+
   const buttons = pieces.map((piece, k) => {
     const button = document.createElement("button");
     button.className = k ? `crate ${piece.across ? "h" : "v"}` : "rory";
@@ -27,7 +31,7 @@ export const jam: Make = ({ board, status, say, won }) => {
     button.style.width = `${(piece.across ? piece.length : 1) * CELL}%`;
     button.style.height = `${(piece.across ? 1 : piece.length) * CELL}%`;
     if (k) button.append(document.createElement("i"));
-    else button.append(Object.assign(new Image(), { src: sitter(), alt: "" }));
+    else button.append(rory);
     return button;
   });
 
@@ -95,6 +99,7 @@ export const jam: Make = ({ board, status, say, won }) => {
   return {
     title: "Box jam",
     rules: RULES.jam,
+    recoat,
     hint() {
       const next = done ? undefined : solveJam(pieces, at, 60_000)?.[0];
       if (!next) return false;

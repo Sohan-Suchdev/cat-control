@@ -125,9 +125,15 @@ export function createStage(element: HTMLCanvasElement, sign: () => void) {
     calm = true;
   }
 
+  /** Paints the room again, for a new cat in the portrait. */
+  function repaint() {
+    room = paintRoom(world.view);
+    frame(0);
+  }
+
   size();
   requestAnimationFrame(tick);
-  return { world, play, rest, home, hold, still };
+  return { world, play, rest, home, hold, repaint, still };
 }
 
 export type Stage = ReturnType<typeof createStage>;

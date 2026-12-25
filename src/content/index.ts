@@ -1,3 +1,4 @@
+import { followCat } from "../pet/follow";
 import { loadPlacement } from "../shared/storage";
 import { createCompanion } from "./companion";
 
@@ -8,5 +9,5 @@ if (!scope.catControlLoaded && document.documentElement instanceof HTMLElement) 
   scope.catControlLoaded = true;
   // After an update the old script's cat is left behind, deaf to everything. Replace her.
   document.querySelectorAll("cat-control-pet").forEach((old) => old.remove());
-  void loadPlacement().then(createCompanion);
+  void followCat().then(loadPlacement).then(createCompanion);
 }
