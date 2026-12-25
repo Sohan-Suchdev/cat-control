@@ -12,11 +12,16 @@ import {
   snapScale,
   toScreen,
 } from "../shared/position";
+import { siteName } from "../shared/blocklist";
 import { savePlacement, watch } from "../shared/storage";
+import { HIT_AT, planPounce } from "./pounce";
+import { watchSearches } from "./watchSearches";
 
 const GRIP = 12;
 /** Frames a second: full rate only while something is moving fast. */
 const RATE = { fast: 30, idle: 12, asleep: 6 };
+/** What she says after slapping a blocked name out of a search box. */
+const LINES = ["nope.", "not on my watch.", "I saw that."];
 
 type Drag =
   | { kind: "move"; dx: number; dy: number }
@@ -38,6 +43,7 @@ export function createCompanion(initial: Placement) {
   let hovered = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let last = now();
+  let pounce: { plan: ReturnType<typeof planPounce>; since: number; slap?: () => void } | undefined;
 
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const brain = createBrain(last);
@@ -90,7 +96,7 @@ export function createCompanion(initial: Placement) {
   function layout() {
     scale = snapScale(placement.scale, devicePixelRatio);
     sprite.resize(scale);
-    if (drag?.kind !== "move") position = toScreen(placement, viewport(), scale);
+    if (drag?.kind !== "move" && !pounce) position = toScreen(placement, viewport(), scale);
     sprite.canvas.style.left = `${position.x}px`;
     sprite.canvas.style.top = `${position.y}px`;
 
@@ -130,11 +136,14 @@ export function createCompanion(initial: Placement) {
     last = time;
 
     const { mood, line } = brain.tick(time);
-    if (line && !drag) bubble.say(line);
-    if (drag?.kind === "move") actor.play("fall");
-    else if (time < landingUntil) actor.play("land");
-    else actor.play(mood);
-    actor.look(position.x + (WIDTH * scale) / 2 < viewport().width / 2 ? 1 : -1);
+    if (line && !drag && !pounce) bubble.say(line);
+    if (pounce) pounceStep(time - pounce.since);
+    else {
+      if (drag?.kind === "move") actor.play("fall");
+      else if (time < landingUntil) actor.play("land");
+      else actor.play(mood);
+      actor.look(position.x + (WIDTH * scale) / 2 < viewport().width / 2 ? 1 : -1);
+    }
 
     // With reduced motion she changes pose but does not animate.
     actor.advance(still.matches ? 1 : dt);
@@ -142,10 +151,66 @@ export function createCompanion(initial: Placement) {
     layout();
     hitTest();
 
-    const quick = drag || actor.turning || actor.anim === "land" || actor.anim === "stretch";
+    const quick =
+      drag || pounce || actor.turning || actor.anim === "land" || actor.anim === "stretch";
     const rate = quick ? RATE.fast : actor.anim === "sleep" ? RATE.asleep : RATE.idle;
     schedule(still.matches ? 2 : rate);
   }
+
+  function pounceStep(secs: number) {
+    const { plan, slap } = pounce!;
+    const step = plan.at(secs);
+    position = step.position;
+    actor.play(step.anim);
+    actor.look(plan.face);
+    if (slap && secs >= HIT_AT) {
+      slap();
+      pounce!.slap = undefined;
+    }
+    if (step.done) {
+      pounce = undefined;
+      landingUntil = now() + ANIMS.land.secs;
+    }
+  }
+
+  /** The site's letters, knocked out of the box. */
+  function scatter(field: DOMRect, word: string) {
+    [...word].forEach((letter, i) => {
+      const span = document.createElement("span");
+      span.textContent = letter;
+      span.style.cssText = `position:fixed;left:${field.left + 8 + i * 11}px;top:${field.top}px;
+        font:700 18px ui-monospace,monospace;color:#b9561b;pointer-events:none`;
+      root.append(span);
+      const x = 40 + Math.random() * 160;
+      const turn = 360 * (Math.random() - 0.5);
+      span.animate([{}, { transform: `translate(${x}px, 220px) rotate(${turn}deg)`, opacity: 0 }], {
+        duration: 900,
+        easing: "cubic-bezier(.3,-.6,.8,.8)",
+        fill: "forwards",
+      }).onfinish = () => span.remove();
+    });
+  }
+
+  const unwatchSearches = watchSearches((field, site, slap) => {
+    if (drag || pounce) return;
+    const box = field.getBoundingClientRect();
+    const say = () => bubble.say(LINES[Math.floor(Math.random() * LINES.length)], 2.4);
+    wake();
+    if (still.matches) {
+      slap();
+      return say();
+    }
+    pounce = {
+      plan: planPounce(position, box, scale),
+      since: now(),
+      slap: () => {
+        slap();
+        scatter(box, siteName(site));
+        say();
+      },
+    };
+    schedule(RATE.fast);
+  });
 
   function schedule(rate: number) {
     clearTimeout(timer);
@@ -188,7 +253,7 @@ export function createCompanion(initial: Placement) {
 
   function startDrag(element: HTMLElement, begin: (event: PointerEvent) => Drag) {
     element.addEventListener("pointerdown", (event) => {
-      if (event.button !== 0) return;
+      if (event.button !== 0 || pounce) return;
       event.preventDefault();
       event.stopPropagation();
       element.setPointerCapture(event.pointerId);
@@ -255,6 +320,7 @@ export function createCompanion(initial: Placement) {
     listeners.abort();
     host.remove();
     bubble.hide();
+    unwatchSearches();
     if (chrome.runtime?.id) unwatch();
   }
 
