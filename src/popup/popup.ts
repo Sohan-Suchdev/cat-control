@@ -2,7 +2,7 @@ import { isSessionLength, parseDuration } from "../shared/duration";
 import { send } from "../shared/messages";
 import { parseState, type State } from "../shared/state";
 import { loadState, watch } from "../shared/storage";
-import { countdown, describeResult } from "../shared/text";
+import { countdown, describeResult, typedLength } from "../shared/text";
 import { showCats } from "./cats";
 import { showThemes } from "./theme";
 import { currentSite, onAdd, renderList } from "./list";
@@ -32,12 +32,7 @@ function drawDial() {
   $("handle").setAttribute("cx", String(85 + 70 * Math.sin(angle)));
   $("handle").setAttribute("cy", String(85 - 70 * Math.cos(angle)));
   $("handle").style.display = session ? "none" : "";
-  // Past an hour it reads as hours and minutes, which can be typed back.
-  const length =
-    minutes < 60
-      ? String(minutes)
-      : `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
-  time.value = session ? countdown(left) : length;
+  time.value = session ? countdown(left) : typedLength(minutes);
   time.readOnly = Boolean(session);
   time.classList.toggle("long", time.value.length > 6);
   $("unit").textContent = session ? "to go" : minutes < 60 ? "minutes" : "hours";

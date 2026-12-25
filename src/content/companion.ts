@@ -17,6 +17,7 @@ import { choose, PICKED_UP, SEARCH_SLAP } from "../shared/dialogue";
 import { siteName } from "../shared/blocklist";
 import { savePlacement, watch } from "../shared/storage";
 import { HIT_AT, planPounce } from "./pounce";
+import { scatter } from "./scatter";
 import { watchSearches } from "./watchSearches";
 
 const GRIP = 12;
@@ -175,24 +176,6 @@ export function createCompanion(initial: Placement) {
     }
   }
 
-  /** The site's letters, knocked out of the box. */
-  function scatter(field: DOMRect, word: string) {
-    [...word].forEach((letter, i) => {
-      const span = document.createElement("span");
-      span.textContent = letter;
-      span.style.cssText = `position:fixed;left:${field.left + 8 + i * 11}px;top:${field.top}px;
-        font:700 18px ui-monospace,monospace;color:#b9561b;pointer-events:none`;
-      root.append(span);
-      const x = 40 + Math.random() * 160;
-      const turn = 360 * (Math.random() - 0.5);
-      span.animate([{}, { transform: `translate(${x}px, 220px) rotate(${turn}deg)`, opacity: 0 }], {
-        duration: 900,
-        easing: "cubic-bezier(.3,-.6,.8,.8)",
-        fill: "forwards",
-      }).onfinish = () => span.remove();
-    });
-  }
-
   const unwatchSearches = watchSearches((field, site, slap) => {
     if (drag || pounce) return;
     const box = field.getBoundingClientRect();
@@ -210,7 +193,7 @@ export function createCompanion(initial: Placement) {
       since: now(),
       slap: () => {
         slap();
-        scatter(box, siteName(site));
+        scatter(root, box, siteName(site));
         say();
       },
     };

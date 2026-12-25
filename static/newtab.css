@@ -1,0 +1,74 @@
+/* A board above her room. */
+main {
+  position: fixed;
+  left: 50%;
+  top: clamp(10px, 4vh, 44px);
+  transform: translateX(-50%);
+  width: min(344px, calc(100% - 24px));
+  padding: 16px 18px;
+  background: var(--paper);
+  border: 4px solid var(--dark);
+  box-shadow:
+    inset 0 0 0 6px var(--inner),
+    0 8px 0 #0003;
+  text-align: center;
+}
+[hidden] {
+  display: none !important;
+}
+/* Plain digits: the pixel font's 5 reads as an S. */
+#clock,
+#left,
+#length {
+  font-family: ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+#clock {
+  font-size: 44px;
+}
+#date {
+  color: var(--muted);
+}
+form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+input {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 3px solid var(--edge);
+  background: var(--surface);
+  color: var(--ink);
+  font: 16px system-ui;
+}
+input:focus-visible {
+  outline: 3px solid #2ec4b6;
+  outline-offset: 2px;
+}
+#q {
+  flex: 1;
+}
+#length {
+  width: 68px;
+  text-align: center;
+}
+label {
+  font-weight: 700;
+  white-space: nowrap;
+}
+#left {
+  margin-top: 12px;
+  font-size: 26px;
+  font-weight: 700;
+}
+#note {
+  margin-top: 8px;
+  color: var(--error);
+  font-size: 14px;
+}
+#note:empty {
+  display: none;
+}

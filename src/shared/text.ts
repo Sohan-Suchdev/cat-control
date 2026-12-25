@@ -12,6 +12,10 @@ export function countdown(msLeft: number) {
   return hours ? `${hours}:${two(minutes)}:${seconds}` : `${minutes}:${seconds}`;
 }
 
+/** A length as it sits in a box to be typed over: "25", or "1:30" past an hour. */
+export const typedLength = (minutes: number) =>
+  minutes < 60 ? String(minutes) : `${Math.floor(minutes / 60)}:${two(minutes % 60)}`;
+
 export const showLength = (minutes: number) =>
   minutes < 60 ? `${minutes} min` : countdown(minutes * 60_000);
 

@@ -1,9 +1,13 @@
 {
   "manifest_version": 3,
   "name": "cat-control",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "A pixel cat in the corner of your browser, and a focus timer she enforces.",
-  "permissions": ["storage", "scripting", "alarms"],
+  "permissions": ["storage", "scripting", "alarms", "search"],
+  "minimum_chrome_version": "123",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
   "content_scripts": [
     {
       "matches": ["http://*/*", "https://*/*"],
