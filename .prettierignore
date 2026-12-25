@@ -1,6 +1,4 @@
 dist/
 reference/
-CLAUDE.md
-.claude/
 package-lock.json
 tests/fixtures/
