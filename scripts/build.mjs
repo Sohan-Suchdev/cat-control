@@ -22,7 +22,12 @@ async function writeIcons() {
 }
 
 const bundle = await context({
-  entryPoints: { content: "src/content/index.ts" },
+  entryPoints: {
+    content: "src/content/index.ts",
+    worker: "src/background/worker.ts",
+    popup: "src/popup/popup.ts",
+    block: "src/block/main.ts",
+  },
   outdir: "dist",
   bundle: true,
   format: "iife",
