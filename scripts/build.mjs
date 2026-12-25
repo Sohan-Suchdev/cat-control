@@ -11,6 +11,8 @@ async function copyStatic() {
   await mkdir("dist/fonts", { recursive: true });
   for (const weight of [500, 700])
     await cp(`${FONT}-${weight}-normal.woff2`, `dist/fonts/pixelify-${weight}.woff2`);
+  // The font's licence has to travel with it.
+  await cp("node_modules/@fontsource/pixelify-sans/LICENSE", "dist/fonts/LICENSE.txt");
 }
 
 /** The icon renderer is TypeScript and shares the rig, so bundle it in memory and run it. */
