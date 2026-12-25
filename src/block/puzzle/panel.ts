@@ -25,7 +25,7 @@ export function createPuzzles(cat: Cat, back: () => void) {
 
   function showHints() {
     const left = MAX_HINTS - used;
-    hintButton.textContent = `Hint (${left} left)`;
+    hintButton.textContent = left > 0 ? "Hint (1 left)" : "No hints left";
     hintButton.disabled = left <= 0 || solved;
   }
 

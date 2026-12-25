@@ -99,7 +99,7 @@ describe("hints", () => {
   it("are capped at two a session, however many puzzles are made", () => {
     let state = running();
     for (let i = 0; i < 5; i++) state = step(state, { type: "hint" });
-    expect(state.session?.hints).toBe(2);
+    expect(state.session?.hints).toBe(1);
     expect(step(EMPTY_STATE, { type: "hint" }).session).toBeNull();
   });
 });

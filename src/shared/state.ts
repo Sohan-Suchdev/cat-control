@@ -10,11 +10,11 @@ export interface Session {
   endsAt: number;
   visits: number;
   caught: number;
-  /** Puzzle hints used, so a new puzzle does not bring them back. */
+  /** Puzzle hints used, so a new puzzle does not bring it back. */
   hints: number;
 }
 
-export const MAX_HINTS = 2;
+export const MAX_HINTS = 1;
 
 export interface Result {
   minutes: number;

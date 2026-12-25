@@ -14,7 +14,7 @@ web page, and during a focus session she takes your blocked sites personally.
   she skips all that and steals your cursor (Esc always gets it back).
 - **Slaps search boxes.** Type a blocked site's name into one and she will remove it.
 - **Makes quitting awkward.** The only way to end early is to solve a puzzle, Cat naps or Box jam,
-  new every time, with two hints.
+  new every time, with one hint.
 
 ## Build and load
 
