@@ -26,6 +26,8 @@ export const youtube: SiteRules = {
               "ytd-rich-item-renderer",
               "ytd-compact-video-renderer",
               "yt-lockup-view-model",
+              "ytd-guide-entry-renderer",
+              "ytd-mini-guide-entry-renderer",
             ].map((tile) => `${tile}:has(${SHORTS_LINK})`),
           ],
         },
