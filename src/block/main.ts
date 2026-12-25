@@ -3,7 +3,9 @@ import { send } from "../shared/messages";
 import { parseState } from "../shared/state";
 import { loadState, watch } from "../shared/storage";
 import { blocked, showOpen } from "./blocked";
+import { finished } from "./done";
 import { $ } from "./page";
+import { quit } from "./quit";
 import { createScene } from "./scene";
 import { createStage } from "./stage";
 
@@ -15,7 +17,10 @@ async function main() {
     state = await loadState();
   }
   const scene = createScene(createStage($("layer")));
-  await blocked(scene, state);
+  const mode = location.search;
+  if (mode === "?quit") quit(scene, state);
+  else if (mode === "?done") finished(scene, state);
+  else await blocked(scene, state);
 
   let running = Boolean(state.session);
   watch("state", (value) => {
@@ -23,7 +28,8 @@ async function main() {
     const ended = running && !next.session;
     running = Boolean(next.session);
     if (!ended) return;
-    {
+    if (mode === "?quit") finished(scene, next);
+    else if (mode !== "?done") {
       scene.cancel();
       const url = location.hash.slice(1);
       showOpen(/^https?:\/\//i.test(url) ? url : undefined, "The session is over.");
