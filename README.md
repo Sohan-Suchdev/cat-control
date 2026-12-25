@@ -16,8 +16,6 @@ web page, and during a focus session she takes your blocked sites personally.
 - **Slaps search boxes.** Type a blocked site's name into one and she will remove it.
 - **Makes quitting awkward.** The only way to end early is to solve a puzzle, Cat naps or Box jam,
   new every time, with one hint.
-- **Has a room in your new tab.** She naps, washes and strolls about under a clock, with a search
-  box that uses your browser's own search engine, and a button to start a session.
 - **Comes in seven coats.** Tortoiseshell, ginger, grey, black, tuxedo, calico or siamese.
 - **Answers to your name for her.** She is Rory until you type something else beside the coats.
 - **Keeps a notebook.** Streaks, the last seven days, the sites that tempted you most and totals,
@@ -51,7 +49,6 @@ and pick `dist/`. Reload any tabs that were already open.
 | `storage`              | Her position, coat and name, settings, the session and the history  |
 | `scripting`            | Adding her to open tabs, and reading where a blocked page's text is |
 | `alarms`               | Ending a session on time                                            |
-| `search`               | Handing the new tab search to your default search engine            |
 | Access to all websites | Drawing her on pages, noticing blocked visits and picturing them    |
 
 Access has to be `<all_urls>`: Chrome only lets an extension take a picture of the visible tab with
@@ -71,7 +68,6 @@ src/content/     the corner cat and the search box slap
 src/background/  session state, and what happens to a blocked tab
 src/popup/       dial and block list
 src/block/       her room, the four moves, the puzzle boards and the finish screen
-src/newtab/      the new tab page
 src/puzzles/     the two puzzle generators
 src/hide/        what to hide on YouTube, Instagram, X and Reddit, one data file per site
 src/stats/       the notebook page
@@ -86,8 +82,7 @@ for each site. **Clear history** on the notebook page removes it.
 
 ## Limits
 
-- She cannot reach the browser's own address bar or built-in pages. The new tab page is replaced
-  with her room, and the browser may ask you to confirm that.
+- She cannot reach the browser's own address bar or built-in pages, the new tab page included.
 - The blocked site does load for a moment, so it can see the visit.
 - A tab opened in the background, or left before the second is up, goes to her room with no show.
 - With reduced motion switched on there is no show, only her room.

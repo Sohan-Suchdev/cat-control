@@ -1,6 +1,6 @@
 {
   "name": "cat-control",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "A pixel cat in the corner of your browser, and a focus timer she enforces.",
   "type": "module",
